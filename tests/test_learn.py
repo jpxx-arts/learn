@@ -589,5 +589,107 @@ class Board(Base):
         self.assertIn("Primeira RFC lida", out)
 
 
+class TestTimeCalibration(Base):
+    """Estimativa×real nas tasks: campos opcionais, degradação silenciosa.
+
+    A capacidade de medir tempo é uma extensão (relógio de sessão). Sem ela o
+    tutor simplesmente não passa --estimate/--minutes, e nada no output pode
+    denunciar que existe um recurso ausente."""
+
+    def add(self, **kw):
+        kw.setdefault("title", "T"); kw.setdefault("type", "exercise")
+        kw.setdefault("topic", "ponteiros"); kw.setdefault("desc", "d")
+        return self.call(learn.cmd_task_add, **kw)
+
+    def test_add_without_estimate_keeps_fields_empty(self):
+        out = self.add()
+        t = self.store.load("tasks")["tasks"][0]
+        self.assertIsNone(t["estimate_min"])
+        self.assertIsNone(t["actual_min"])
+        self.assertNotIn("estimativa", out)
+
+    def test_add_with_estimate_records_and_announces(self):
+        out = self.add(estimate=35)
+        self.assertEqual(self.store.load("tasks")["tasks"][0]["estimate_min"], 35)
+        self.assertIn("estimativa 35 min", out)
+
+    def test_accept_with_minutes_prints_calibration(self):
+        self.add(estimate=30)
+        out = self.call(learn.cmd_task_accept, id=1, feedback=None, minutes=75,
+                        no_commit=True, msg=None, scope=None)
+        self.assertEqual(self.store.load("tasks")["tasks"][0]["actual_min"], 75)
+        self.assertIn("calibração", out)
+        self.assertIn("2.5x", out)
+        self.assertIn("sobrecarga", out)
+
+    def test_accept_without_estimate_stays_quiet(self):
+        self.add()
+        out = self.call(learn.cmd_task_accept, id=1, feedback=None, minutes=75,
+                        no_commit=True, msg=None, scope=None)
+        self.assertNotIn("calibração", out)
+
+    def test_calibration_verdicts(self):
+        self.assertIsNone(learn._calibration(None, 40))
+        self.assertIsNone(learn._calibration(40, None))
+        self.assertIn("fácil demais", learn._calibration(60, 20)[1])
+        self.assertIn("dentro", learn._calibration(30, 33)[1])
+        self.assertIn("fatiar", learn._calibration(30, 50)[1])
+
+    def test_brief_calibration_needs_two_samples(self):
+        self.add(estimate=30)
+        self.call(learn.cmd_task_accept, id=1, feedback=None, minutes=30,
+                  no_commit=True, msg=None, scope=None)
+        out = self.call(learn.cmd_brief)
+        self.assertNotIn("calibração de estimativa", out)
+
+        self.add(estimate=30)
+        self.call(learn.cmd_task_accept, id=2, feedback=None, minutes=60,
+                  no_commit=True, msg=None, scope=None)
+        out = self.call(learn.cmd_brief)
+        self.assertIn("calibração de estimativa", out)
+        self.assertIn("subestimando", out)
+
+    def test_brief_silent_when_no_estimates_at_all(self):
+        self.add()
+        self.call(learn.cmd_task_accept, id=1, feedback=None, minutes=None,
+                  no_commit=True, msg=None, scope=None)
+        self.assertNotIn("calibração", self.call(learn.cmd_brief))
+
+    def test_board_shows_estimate_but_never_the_ratio(self):
+        self.add(estimate=35)
+        out = self.call(learn.cmd_board, plain=True)
+        self.assertIn("~35min", out)
+        self.call(learn.cmd_task_accept, id=1, feedback=None, minutes=90,
+                  no_commit=True, msg=None, scope=None)
+        out = self.call(learn.cmd_board, plain=True)
+        self.assertNotIn("~35min", out)      # some da tarefa já aceita
+        self.assertNotIn("2.6x", out)        # razão nunca vai para o painel do aluno
+        self.assertNotIn("90", out)          # nem a duração real medida
+        self.assertNotIn("calibração", out)
+
+    def test_task_show_renders_both_numbers(self):
+        self.add(estimate=30)
+        self.call(learn.cmd_task_accept, id=1, feedback=None, minutes=44,
+                  no_commit=True, msg=None, scope=None)
+        out = self.call(learn.cmd_task_show, id=[1], all=True, out=None)
+        self.assertIn("~30 min estimados, 44 reais", out)
+
+    def test_edit_can_rescope_estimate(self):
+        self.add(estimate=30)
+        self.call(learn.cmd_task_edit, id=1, title=None, type=None, topic=None,
+                  desc=None, estimate=90)
+        self.assertEqual(self.store.load("tasks")["tasks"][0]["estimate_min"], 90)
+
+    def test_legacy_task_without_fields_still_renders(self):
+        self.add()
+        tasks = self.store.load("tasks")
+        del tasks["tasks"][0]["estimate_min"]
+        del tasks["tasks"][0]["actual_min"]
+        self.store.save("tasks", tasks)
+        self.call(learn.cmd_board, plain=True)
+        self.call(learn.cmd_brief)
+        self.call(learn.cmd_task_show, id=[1], all=True, out=None)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

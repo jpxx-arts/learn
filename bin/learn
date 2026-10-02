@@ -179,6 +179,24 @@ def cmd_brief(store, args):
     if prog["levels"]:
         ok("níveis: " + ", ".join(
             f"{trk} {lv['n']} ({lv['name']})" for trk, lv in prog["levels"].items()))
+    # Calibração de estimativa: só aparece quando há histórico suficiente. Sem
+    # relógio de sessão (ou sem estimativas) o bloco simplesmente não existe —
+    # nada no briefing denuncia a ausência da capacidade.
+    done = [t for t in tasks["tasks"]
+            if t["status"] == "accepted" and t.get("estimate_min") and t.get("actual_min")]
+    if len(done) >= 2:
+        recent = done[-5:]
+        ratios = sorted(t["actual_min"] / t["estimate_min"] for t in recent)
+        med = ratios[len(ratios) // 2] if len(ratios) % 2 else (
+            (ratios[len(ratios) // 2 - 1] + ratios[len(ratios) // 2]) / 2)
+        if med < 0.85:
+            hint = "você vem superestimando — as tasks estão saindo mais rápido; suba o degrau"
+        elif med <= 1.3:
+            hint = "estimativas calibradas — mantenha o tamanho das tasks"
+        else:
+            hint = "você vem subestimando — fatie as próximas em escopo menor"
+        ok(f"\ncalibração de estimativa ({len(recent)} últimas): mediana {med:.1f}x — {hint}")
+
     badges = prog.get("badges", [])
     if badges:
         ok("\nmarcos (munição relacional — invoque quando rimar com o desafio de hoje):")
@@ -263,7 +281,12 @@ def cmd_board(store, args):
         g = TASK_GLYPH.get(t["status"], "○")
         gc = {"pending": "ylw", "submitted": "cyn", "accepted": "grn"}.get(t["status"], "dim")
         note = s("  ← aguardando correção", "cyn") if t["status"] == "submitted" else ""
-        ok(f"    {s(g, gc)} #{t['id']:<3} {t['title']:<32} {s('('+t['type']+')', 'dim')}{note}")
+        # No painel do aluno entra a estimativa (ajuda a planejar o dia), nunca a
+        # razão estimativa×real: isso é insumo de calibração do tutor, não placar.
+        est = t.get("estimate_min")
+        etxt = s(f" ~{est}min", "dim") if est and t["status"] != "accepted" else ""
+        ok(f"    {s(g, gc)} #{t['id']:<3} {t['title']:<32} "
+           f"{s('('+t['type']+')', 'dim')}{etxt}{note}")
 
     # pontos fracos — mais vencidos/severos primeiro
     ws = [w for w in weak.get("weaknesses", []) if w["status"] == "open"]
@@ -520,10 +543,38 @@ def cmd_task_add(store, args):
         "id": tid, "title": args.title, "type": args.type,
         "topic": args.topic, "assigned": today(), "status": "pending",
         "description": args.desc or "", "feedback": "",
+        # Campos de calibração — opcionais e ausentes por default. Só existem
+        # quando o tutor tem uma estimativa e (depois) uma medida real. Tasks
+        # antigas não os têm; todo leitor usa .get().
+        "estimate_min": getattr(args, "estimate", None), "actual_min": None,
     })
     tasks["next_id"] = tid + 1
     store.save("tasks", tasks)
-    ok(f"task #{tid} '{args.title}' atribuída ({args.type}, pendente).")
+    _est = getattr(args, "estimate", None)
+    est = f", estimativa {_est} min" if _est else ""
+    ok(f"task #{tid} '{args.title}' atribuída ({args.type}, pendente{est}).")
+
+
+def _calibration(est, act):
+    """Veredito de calibração estimativa×real, ou None se faltar um dos dois.
+
+    A razão real/estimado é o sinal de ZPD: muito abaixo de 1 sugere degrau
+    fácil demais (subir), muito acima sugere sobrecarga (fatiar). A faixa do
+    meio é ruído — estimar tempo de estudo é grosseiro por natureza."""
+    if not est or not act:
+        return None
+    r = act / est
+    if r < 0.6:
+        verdict = "muito abaixo — degrau provavelmente fácil demais, suba o próximo"
+    elif r < 0.85:
+        verdict = "abaixo da estimativa"
+    elif r <= 1.3:
+        verdict = "dentro da estimativa"
+    elif r <= 2.0:
+        verdict = "acima — considere fatiar tasks desse tamanho"
+    else:
+        verdict = "muito acima — sobrecarga provável, reduza o escopo do próximo"
+    return r, verdict
 
 
 def _get_task(tasks, tid):
@@ -547,8 +598,16 @@ def cmd_task_accept(store, args):
     t["status"] = "accepted"
     if args.feedback:
         t["feedback"] = args.feedback
+    _min = getattr(args, "minutes", None)
+    if _min is not None:
+        t["actual_min"] = _min
     store.save("tasks", tasks)
     ok(f"task #{args.id} '{t['title']}' aceita.")
+    cal = _calibration(t.get("estimate_min"), t.get("actual_min"))
+    if cal:
+        r, verdict = cal
+        ok(f"  calibração: {t['actual_min']} min reais vs {t['estimate_min']} "
+           f"estimados ({r:.1f}x) — {verdict}.")
     store.award(XP["task_accept"], f"task aceita: {t['title']}")
     store.commit(t.get("topic") or "learn", f"task #{args.id} accepted")
 
@@ -573,12 +632,15 @@ def cmd_task_edit(store, args):
         t["title"] = args.title; changed.append("title")
     if args.type is not None:
         t["type"] = args.type; changed.append("type")
+    if getattr(args, "estimate", None) is not None:
+        t["estimate_min"] = args.estimate; changed.append("estimate_min")
     if args.topic is not None:
         t["topic"] = args.topic; changed.append("topic")
     if args.desc is not None:
         t["description"] = args.desc; changed.append("description")
     if not changed:
-        die("task edit: forneça ao menos um campo (--title/--type/--topic/--desc).")
+        die("task edit: forneça ao menos um campo "
+            "(--title/--type/--topic/--desc/--estimate).")
     store.save("tasks", tasks)
     ok(f"task #{args.id} '{t['title']}' editada ({', '.join(changed)}).")
 
@@ -596,6 +658,18 @@ def _md_wrap(text, width=88):
             continue
         out.extend(textwrap.wrap(para, width=width) or [""])
     return "\n".join(out).strip()
+
+
+def _task_time_suffix(t):
+    """Sufixo ' · ~30 min' / ' · ~30 min estimados, 52 reais'. Vazio se não houver."""
+    est, act = t.get("estimate_min"), t.get("actual_min")
+    if est and act:
+        return f" · ~{est} min estimados, {act} reais"
+    if est:
+        return f" · ~{est} min"
+    if act:
+        return f" · {act} min"
+    return ""
 
 
 def cmd_task_show(store, args):
@@ -630,7 +704,7 @@ def cmd_task_show(store, args):
             f"## {TASK_GLYPH.get(t['status'], '○')} #{t['id']} — {t['title']}",
             "",
             f"`{t['status']}` · tipo **{t['type']}** · tópico **{t['topic']}** "
-            f"· atribuída em {t['assigned']}",
+            f"· atribuída em {t['assigned']}" + _task_time_suffix(t),
             "",
             "### Descrição",
             "",
@@ -755,15 +829,22 @@ def build_parser():
     a = pk.add_parser("add"); a.add_argument("--title", required=True)
     a.add_argument("--type", required=True, choices=["exercise", "read", "build"])
     a.add_argument("--topic", required=True); a.add_argument("--desc")
+    a.add_argument("--estimate", type=int, metavar="MIN",
+                   help="estimativa de duração em minutos (opcional)")
     a.set_defaults(fn=cmd_task_add)
     a = pk.add_parser("submit"); a.add_argument("id", type=int); a.set_defaults(fn=cmd_task_submit)
     a = pk.add_parser("accept"); a.add_argument("id", type=int)
-    a.add_argument("--feedback"); a.set_defaults(fn=cmd_task_accept); _add_commit_args(a)
+    a.add_argument("--feedback")
+    a.add_argument("--minutes", type=int, metavar="MIN",
+                   help="duração real em minutos (opcional; medida, não perguntada)")
+    a.set_defaults(fn=cmd_task_accept); _add_commit_args(a)
     a = pk.add_parser("reject"); a.add_argument("id", type=int)
     a.add_argument("--feedback", required=True); a.set_defaults(fn=cmd_task_reject); _add_commit_args(a)
     a = pk.add_parser("edit"); a.add_argument("id", type=int)
     a.add_argument("--title"); a.add_argument("--type", choices=["exercise", "read", "build"])
-    a.add_argument("--topic"); a.add_argument("--desc"); a.set_defaults(fn=cmd_task_edit)
+    a.add_argument("--topic"); a.add_argument("--desc")
+    a.add_argument("--estimate", type=int, metavar="MIN")
+    a.set_defaults(fn=cmd_task_edit)
     a = pk.add_parser("show", help="renderiza tarefas como markdown legível")
     a.add_argument("id", type=int, nargs="*", help="ids (default: as em aberto)")
     a.add_argument("--all", action="store_true", help="inclui as já aceitas")
