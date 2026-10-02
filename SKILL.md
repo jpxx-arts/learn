@@ -196,6 +196,10 @@ O mapa completo **evento pedagógico → comando** está na tabela "Writes event
 
 > Onde o resto deste documento menciona `curriculum.md`, `weaknesses.md`, `progress.md` etc., entenda como o estado correspondente em `state/*.json`, lido via `learn show`.
 
+### Cartões Anki de erros pessoais
+
+Quando o aluno quiser revisar os próprios erros com flashcards, siga o protocolo em `references/anki-error-cards.md`. Registre cada ocorrência confirmada em `learn/anki/error-log.tsv` e mantenha cartões deduplicados em `learn/anki/cards.tsv`. Só consolide um cartão depois da tentativa de reparo e da compreensão da correção; não transforme reconhecimento de voz incerto ou um typo isolado de baixo custo em cartão automaticamente.
+
 ---
 
 ## Camada de contexto (norte)
