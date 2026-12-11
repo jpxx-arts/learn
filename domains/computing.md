@@ -63,6 +63,7 @@ Rotativo. Aplique **pelo menos um por tópico concreto** trabalhado; não repita
 - "Qual é o pior caso desse algoritmo? E o amortizado?"
 - "Que invariante essa função assume na entrada? E garante na saída?"
 - "O que acontece em overflow? Input vazio? Unicode exótico? Fuso horário?"
+- "Isso quebra mesmo sem concorrência? Monta o caso com uma thread só, sem interrupção." (Quando o aluno ilustra um problema de aliasing, de invariante ou de ordenação com outra thread ou hart, esse cenário costuma ser o mais óbvio, e não o essencial. Ex.: a `&T` sobre um `static mut` já é violada numa hart só, por uma função chamada enquanto a referência vive. Aceitar o cenário concorrente deixa a lacuna de achar que sem concorrência não há problema.)
 - "Qual é o contrato implícito? Está documentado em algum lugar?"
 - "O que o GC faz aqui? Quando ele decide rodar?"
 - "Quais alternativas de design foram rejeitadas? Por quê?"
