@@ -46,8 +46,7 @@ O cronômetro é dele, e um comando mutável errado destrói registro de horas r
 
 ## Sondagem
 
-Sonde **uma vez por conversa**, silenciosamente, antes do primeiro checkpoint em que o
-tempo importaria. Cacheie o resultado (disponível / indisponível) para o resto da
+Sonde **uma vez por conversa**, silenciosamente, na abertura, junto com `learn brief`. Cacheie o resultado (disponível / indisponível) para o resto da
 conversa; não fique repetindo sondagem a cada turn.
 
 Se o comando não existir, retornar erro, devolver JSON inválido, ou você não conseguir
@@ -56,20 +55,55 @@ jogo.
 
 ### Adaptadores conhecidos
 
-**Cronômetro Seguro** (`secure-stopwatch`, também exposto como plugin do Noctalia):
+**Secure Stopwatch** (comando `secure-stopwatch`; a janela e o plugin do Noctalia ainda se
+apresentam como "Cronômetro Seguro"):
 
 ```bash
-python3 ~/.config/secure-stopwatch/secure_stopwatch.py status --json
+secure-stopwatch status --json
 ```
+
+Se o comando não estiver no PATH: `python3 ~/.config/secure-stopwatch/secure_stopwatch.py
+status --json`. Dos subcomandos, só `status` e `backups` são leitura; os demais alteram o
+registro do aluno.
 
 Devolve `text` (tempo formatado), `elapsed` (segundos), `running` (bool), `name` e
 `folder` (contexto do registro), `laps`, além de um bloco `pomodoro`. O valor vem do
 estado persistido do aplicativo — **não** use tempo de vida do processo como
 aproximação, porque o cronômetro pode ter sido pausado.
 
-Histórico de sessões salvas, quando existir:
-`~/.local/state/secure-stopwatch/history.json` — pastas → registros com `name`,
-`created` (epoch) e `elapsed` (segundos). Serve para ritmo entre sessões.
+Histórico de sessões salvas: `~/.local/state/secure-stopwatch/history.json`, com `folders` →
+nome da pasta → lista de registros, do mais novo ao mais antigo. Cada registro tem `name`,
+`elapsed` (segundos), `created` e `updated` (epoch). Três cuidados:
+
+- a pasta costuma ter o nome do projeto ou da matéria; use só a que corresponde a esta tutoria;
+- `created` é o momento em que o registro foi **salvo**, muitas vezes já no dia seguinte. O dia
+  estudado é o `DD/MM` do `name`, quando houver; `created` só dá o ano e serve de reserva;
+- a sessão corrente ainda não está no histórico; some o `elapsed` do `status`.
+
+Horas por dia de uma pasta:
+
+```bash
+python3 - "Nome da pasta" <<'PY'
+import collections, datetime, json, pathlib, re, sys
+h = json.loads((pathlib.Path.home() / ".local/state/secure-stopwatch/history.json").read_text())
+days = collections.Counter()
+for r in h["folders"].get(sys.argv[1], []):
+    day = datetime.date.fromtimestamp(r["created"])
+    if m := re.search(r"\b(\d\d)/(\d\d)\b", r["name"]):
+        named = day.replace(day=1, month=int(m[2])).replace(day=int(m[1]))
+        day = named if named <= day else named.replace(year=day.year - 1)
+    days[day] += r["elapsed"]
+for day, sec in sorted(days.items()):
+    print(day, f"{sec / 3600:.1f}h")
+PY
+```
+
+`history.json` pode ser um link simbólico para `learn/state/stopwatch-history.json`, para que
+as horas sejam versionadas junto com o estado. O arquivo continua sendo do aplicativo: não o
+edite, e se o git acusar conflito nele, avise o aluno em vez de resolver à mão.
+
+**Havendo este relógio, ele é o registro de horas.** Consulte-o você mesmo; não peça ao aluno
+que anote horas nem mantenha um diário paralelo no projeto.
 
 Outros fornecedores entram aqui como novos adaptadores; o resto do documento não muda.
 
