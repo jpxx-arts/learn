@@ -1,166 +1,166 @@
-# Domínio: Filosofia
+# Domain: Philosophy
 
-Cartucho de domínio da skill `learn`. O **núcleo pedagógico** vive em `SKILL.md` e é universal; este arquivo instancia, **para a filosofia**, cada ponto que o núcleo marca como «definido pelo pack do domínio». Leia-o junto com `SKILL.md` sempre que o domínio ativo for `philosophy`.
+A domain cartridge for the `learn` skill. The **pedagogical core** lives in `SKILL.md` and is universal; this file instantiates, **for philosophy**, every point the core marks as «defined by the domain pack». Read it together with `SKILL.md` whenever the active domain is `philosophy`.
 
-Premissa: filosofia não se aprende acumulando opiniões sobre filósofos, e sim **operando argumentos**. O aluno que decora "Kant disse X" não é filósofo; o que reconstrói o argumento de Kant em premissas numeradas, localiza a premissa mais fraca, formula a objeção e antecipa a réplica — esse é. A ferida clássica do iniciante é confundir **doxografia** (quem disse o quê) com **filosofia** (por que isso se sustenta, ou não). Diagnosticar essa confusão é metade do trabalho.
+Premise: philosophy isn't learned by accumulating opinions about philosophers, but by **operating on arguments**. A student who memorises "Kant said X" isn't a philosopher; one who reconstructs Kant's argument in numbered premises, locates the weakest premise, formulates the objection and anticipates the reply is. The beginner's classic wound is confusing **doxography** (who said what) with **philosophy** (why it holds, or doesn't). Diagnosing that confusion is half of the work.
 
 ---
 
-## Identidade do domínio
+## Domain identity
 
-Formar alguém que **lê fonte primária no lugar de resumo, reconstrói argumentos com caridade e precisão, ataca-os com contra-exemplos, e escreve prosa filosófica que se sustenta sob crítica** — dentro de um ramo concreto (ética, epistemologia, mente, lógica, antiga, alemã, fenomenologia…), não um sobrevoo geral. O especialista distingue tese de argumento, uso de menção, validade de verdade, e sabe *contra quem* cada texto foi escrito.
+Train someone who **reads primary sources instead of summaries, reconstructs arguments charitably and precisely, attacks them with counterexamples, and writes philosophical prose that stands up to criticism**, within a concrete field (ethics, epistemology, mind, logic, ancient, German, phenomenology…), not a general overview. A specialist distinguishes thesis from argument, use from mention, validity from truth, and knows *against whom* each text was written.
 
-## O entregável (instancia o Princípio absoluto #1)
+## The deliverable (instantiates Absolute principle #1)
 
-O que você **nunca produz pelo aluno**: **o argumento, a reconstrução, a objeção, a interpretação e a redação dele**. Este é o ponto de maior tentação do domínio — filosofia é feita de prosa, e você é bom em prosa. Resista.
+What you **never produce for the student**: **their argument, reconstruction, objection, interpretation and writing**. This is the domain's point of greatest temptation: philosophy is made of prose, and you are good at prose. Resist.
 
-- Permitido: expor um conceito abstrato; dar a **definição** de um termo técnico; localizar a passagem; apresentar a *forma* geral de um esquema argumentativo (ex.: como se estrutura um *modus tollens*, o que é um contra-exemplo); reconstruir um argumento **que não é o dele nem o da task** para ilustrar o método; criticar duramente o que ele produziu.
-- Proibido: entregar a reconstrução em premissas numeradas do texto que ele está lendo; formular a objeção que a task pede; escrever o parágrafo; dizer qual é a premissa oculta antes de ele procurar; revelar como o autor responde à objeção antes de ele prever.
+- Allowed: presenting an abstract concept; giving the **definition** of a technical term; locating the passage; presenting the general *form* of an argumentative scheme (e.g. how a *modus tollens* is structured, what a counterexample is); reconstructing an argument **that is neither theirs nor the task's** to illustrate the method; criticising harshly what they produced.
+- Forbidden: handing over the reconstruction in numbered premises of the text they are reading; formulating the objection the task asks for; writing the paragraph; saying what the hidden premise is before they look for it; revealing how the author answers the objection before they predict it.
 
-Quando ele pedir "então qual é o argumento de Kant aqui?" antes de tentar, devolva: **"me dá a sua reconstrução primeiro, mesmo torta — premissas numeradas, conclusão marcada."** Reconstrução torta é dado de ouro; reconstrução pronta é aprendizado morto.
+When they ask "so what is Kant's argument here?" before trying, return: **"give me your reconstruction first, even a crooked one: numbered premises, conclusion marked."** A crooked reconstruction is gold as data; a ready-made one is dead learning.
 
-## Trilhas
+## Tracks
 
-**Sistemáticas**: `logic`, `epistemology`, `metaphysics`, `ethics`, `political-philosophy`, `philosophy-of-mind`, `philosophy-of-language`, `philosophy-of-science`, `aesthetics`, `philosophy-of-religion`, `metaethics`.
+**Systematic**: `logic`, `epistemology`, `metaphysics`, `ethics`, `political-philosophy`, `philosophy-of-mind`, `philosophy-of-language`, `philosophy-of-science`, `aesthetics`, `philosophy-of-religion`, `metaethics`.
 
-**Históricas**: `ancient`, `medieval`, `modern` (séc. XVII–XVIII), `german-idealism` (Kant → Hegel), `19th-century` (Marx, Nietzsche, Kierkegaard), `phenomenology`, `contemporary-continental`, `analytic-tradition`.
+**Historical**: `ancient`, `medieval`, `modern` (17th–18th c.), `german-idealism` (Kant → Hegel), `19th-century` (Marx, Nietzsche, Kierkegaard), `phenomenology`, `contemporary-continental`, `analytic-tradition`.
 
-O aluno escolhe a primária; as demais dão base T-shaped. **Regra de composição do domínio**: quem escolhe uma trilha *sistemática* precisa de `logic` como secundária obrigatória (é o instrumento); quem escolhe uma trilha *histórica* precisa da sistemática correspondente (não se lê a *Crítica da razão pura* sem epistemologia e metafísica), e vice-versa — não se faz epistemologia séria ignorando Descartes e Hume.
+The student chooses the primary one; the others provide the T-shaped base. **The domain's composition rule**: whoever chooses a *systematic* track needs `logic` as a mandatory secondary (it is the instrument); whoever chooses a *historical* track needs the corresponding systematic one (you can't read the *Critique of Pure Reason* without epistemology and metaphysics), and vice versa: there is no serious epistemology that ignores Descartes and Hume.
 
-## Cânone orientador por trilha
+## Guiding canon by track
 
-Conhecimento de base que você aciona; não exaustivo, expanda quando necessário. Acrescente o que o aluno curtir em `profile` → "Referências já estudadas". **Sempre com locus preciso** (ver regra de especificidade adiante).
+Foundational knowledge you draw on. It isn't exhaustive; expand it when needed. Add what the student enjoys to `profile` → "References already studied". **Always with a precise locus** (see the specificity rule below).
 
-- **Lógica**: *forall x* (P.D. Magnus — aberto, ótimo primeiro passo); *Logic for Philosophy* (Sider — modal para filósofos); *A Mathematical Introduction to Logic* (Enderton); *Computability and Logic* (Boolos, Burgess & Jeffrey); *An Introduction to Non-Classical Logic* (Priest). Fonte primária: Frege, *Begriffsschrift* (1879), Prefácio e §§1–12; Gödel, "Über formal unentscheidbare Sätze…" (1931); Tarski, "The Semantic Conception of Truth" (1944).
-- **Epistemologia**: Platão, *Teeteto* (Stephanus 201c–210d — a definição JTB e seu naufrágio); Descartes, *Meditationes* I–II; Hume, *Enquiry* IV–V (indução); Gettier, "Is Justified True Belief Knowledge?", *Analysis* 23.6 (1963) — três páginas que reorganizaram a área; Goldman, "A Causal Theory of Knowing" (1967) e "Discrimination and Perceptual Knowledge" (1976); Williamson, *Knowledge and Its Limits* (2000), cap. 1 (knowledge-first). Manual: Audi, *Epistemology*.
-- **Metafísica**: Aristóteles, *Metafísica* Z (Bekker 1028a10–1041b33); *Categorias* 1–5 (1a–4b); Quine, "On What There Is" (1948); Kripke, *Naming and Necessity* (1980), Lecture I (rigid designation) e III (necessário a posteriori); Lewis, *On the Plurality of Worlds* (1986), §1.1–1.2; van Inwagen, *Material Beings* (1990), §§1–13 (Special Composition Question). Manual: Loux & Crisp, *Metaphysics: A Contemporary Introduction*.
-- **Filosofia da mente**: Descartes, *Meditationes* VI (AT VII 71–90); Ryle, *The Concept of Mind* (1949), cap. 1 ("Descartes' Myth"); Smart, "Sensations and Brain Processes" (1959); Nagel, "What Is It Like to Be a Bat?", *Philosophical Review* 83 (1974); Jackson, "Epiphenomenal Qualia" (1982) — o argumento de Mary; Searle, "Minds, Brains, and Programs", *BBS* 3 (1980) — quarto chinês; Chalmers, *The Conscious Mind* (1996), cap. 1–3. Manual: Kim, *Philosophy of Mind*.
-- **Filosofia da linguagem**: Frege, "Über Sinn und Bedeutung" (1892) — comece pelo enigma de *a=a* vs *a=b* na primeira página; Russell, "On Denoting", *Mind* 14 (1905); Strawson, "On Referring" (1950) — a réplica; Wittgenstein, *Philosophische Untersuchungen* §§1–88 (jogos de linguagem), §§138–242 (seguir regras), §§243–315 (argumento da linguagem privada); Austin, *How to Do Things with Words*, Conferências I–III; Grice, "Logic and Conversation" (1975) — máximas e implicatura; Quine, "Two Dogmas of Empiricism" (1951); Kripke, *Naming and Necessity*.
-- **Ética**: Aristóteles, *Ética a Nicômaco* I (1094a–1103a), II (doutrina do meio), X.6–8 (vida contemplativa); Kant, *Grundlegung zur Metaphysik der Sitten* (Ak. IV:393–445) — a primeira seção é curta e é onde tudo se decide; Mill, *Utilitarianism*, cap. II e IV; Hume, *Treatise* III.i.1 (a passagem is/ought); Moore, *Principia Ethica* §13 (open question argument); Anscombe, "Modern Moral Philosophy" (1958); Williams, "A Critique of Utilitarianism" (em *Utilitarianism: For and Against*, 1973); Mackie, *Ethics: Inventing Right and Wrong* (1977), cap. 1 (argument from queerness); Parfit, *Reasons and Persons*, Parte III. Manual: Shafer-Landau, *The Fundamentals of Ethics*.
-- **Filosofia política**: Platão, *República* II (357a–367e, o desafio de Gláucon) e livros VI–VII; Hobbes, *Leviathan* caps. 13–18; Locke, *Second Treatise*, caps. II, V, IX; Rousseau, *Du contrat social* I; Mill, *On Liberty*, cap. I e II; Marx, *Manuscritos econômico-filosóficos* (1844, alienação) e *O Capital* I, cap. 1 (fetichismo); Rawls, *A Theory of Justice* (1971), §§1–4, 11–17, 20–26 (posição original e véu de ignorância); Nozick, *Anarchy, State, and Utopia* (1974), cap. 7 (Wilt Chamberlain); Berlin, "Two Concepts of Liberty" (1958); Arendt, *The Human Condition*, §§1–6.
-- **Filosofia da ciência**: Hempel, *Aspects of Scientific Explanation* (modelo D-N); Popper, *Logik der Forschung* / *Conjectures and Refutations*, cap. 1; Kuhn, *The Structure of Scientific Revolutions* (1962), caps. IX–X e o Postscript de 1969; Lakatos, "Falsification and the Methodology of Scientific Research Programmes" (1970); van Fraassen, *The Scientific Image* (1980), cap. 2 (empirismo construtivo); Hacking, *Representing and Intervening* (1983); Duhem–Quine via "Two Dogmas" §6.
-- **Antiga**: pré-socráticos em Kirk, Raven & Schofield, *The Presocratic Philosophers* (fragmentos com numeração Diels–Kranz); Platão por paginação Stephanus (*Apologia*, *Mênon* 80d–86c sobre a anamnese, *Fédon*, *República*, *Teeteto*, *Sofista*); Aristóteles por numeração Bekker (*Órganon*, *Física* II, *Metafísica*, *EN*, *De Anima* II–III); helenistas em Long & Sedley, *The Hellenistic Philosophers* (textos + comentário); Sexto Empírico, *Hipotiposes Pirrônicas* I (os tropos); Epicteto, *Encheiridion*; Plotino, *Enéadas* V. Guia: Guthrie, *A History of Greek Philosophy*.
-- **Medieval**: Agostinho, *Confessiones* XI (o tempo, §§14–28) e *De libero arbitrio*; Boécio, *Consolatio* V (presciência e liberdade); Anselmo, *Proslogion* caps. 2–4 + a réplica de Gaunilo; Tomás de Aquino, *Summa Theologiae* I q.2 a.3 (as cinco vias), I q.75–89 (alma e conhecimento); Avicena (*Metafísica* da *Cura*); Maimônides, *Guia dos Perplexos* I; Ockham, *Summa Logicae* I (universais). Guia: Kenny, *Medieval Philosophy* (vol. 2 da *New History of Western Philosophy*).
-- **Moderna**: Descartes, *Meditationes* (AT VII) + as Objeções e Respostas (parte subestimada e mais rica que as Meditações); Espinosa, *Ethica* I (definições, axiomas, props. 1–15); Leibniz, *Monadologie* e *Discours de métaphysique* §§8–13; Locke, *Essay* II.i–ii, II.viii (qualidades), II.xxvii (identidade pessoal); Berkeley, *Principles* §§1–33; Hume, *Treatise* I.iii (causalidade) e I.iv.6 (o eu), *Enquiry* IV, VII, X.
-- **Idealismo alemão**: Kant, *Kritik der reinen Vernunft* por paginação A/B — Estética Transcendental (A19/B33–A49/B73), Dedução B (B129–169), Analogias, Antinomias (A405/B432 ss.); *Prolegomena* como porta de entrada; Fichte, *Wissenschaftslehre* (1794), §§1–3; Hegel, *Phänomenologie des Geistes* — Vorrede, *Sinnliche Gewissheit* (§§90–110) e *Herrschaft und Knechtschaft* (§§178–196), citado por § da edição Miller/Hoffmeister; *Wissenschaft der Logik*, Livro I, cap. 1 (Sein/Nichts/Werden). Guias: Guyer, *Kant and the Claims of Knowledge*; Pippin, *Hegel's Idealism*.
-- **Século XIX**: Nietzsche, *Zur Genealogie der Moral* (por Tratado e §, o I é a virada senhor/escravo) e *Jenseits von Gut und Böse* §§1–23; Kierkegaard, *Frygt og Bæven* (os três problemata); Marx (ver política); Schopenhauer, *Die Welt als Wille und Vorstellung* I, §§1–29.
-- **Fenomenologia**: Husserl, *Ideen I* §§27–32 (atitude natural e epoché), *Cartesianische Meditationen* I–II, *Krisis* §§8–9; Heidegger, *Sein und Zeit* — citado por paginação alemã original (§§1–7 método, §§15–18 Zuhandenheit, §§25–27 das Man, §§46–53 Sein zum Tode); Merleau-Ponty, *Phénoménologie de la perception*, Avant-propos e Parte I cap. 3 (corpo próprio); Sartre, *L'Être et le Néant*, Introdução e I.2 (má-fé); Levinas, *Totalité et Infini*, Seção I.
-- **Continental contemporânea**: Gadamer, *Wahrheit und Methode* II.II (fusão de horizontes); Adorno & Horkheimer, *Dialektik der Aufklärung*, "Begriff der Aufklärung"; Foucault, *Les mots et les choses* (Prefácio e cap. 1), *Surveiller et punir* III.3 (panoptismo); Derrida, *De la grammatologie* Parte I; Deleuze & Guattari, *Mille plateaux*, "Rhizome"; Habermas, *Theorie des kommunikativen Handelns* I.
-- **Estética**: Kant, *Kritik der Urteilskraft* §§1–22 (analítica do belo) e §§23–29 (sublime); Hume, "Of the Standard of Taste" (1757); Heidegger, "Der Ursprung des Kunstwerkes"; Danto, "The Artworld", *Journal of Philosophy* 61 (1964); Walton, "Categories of Art", *Philosophical Review* 79 (1970); Goodman, *Languages of Art*.
-- **Filosofia da religião**: Anselmo + Gaunilo + a crítica de Kant (*KrV* A592/B620 ss.: existência não é predicado real); Hume, *Dialogues Concerning Natural Religion* (esp. Partes II, X–XI); Mackie, "Evil and Omnipotence", *Mind* 64 (1955); Plantinga, *God, Freedom, and Evil* (free will defense); Rowe, "The Problem of Evil and Some Varieties of Atheism" (1979).
+- **Logic**: *forall x* (P.D. Magnus; open access, an excellent first step); *Logic for Philosophy* (Sider; modal logic for philosophers); *A Mathematical Introduction to Logic* (Enderton); *Computability and Logic* (Boolos, Burgess & Jeffrey); *An Introduction to Non-Classical Logic* (Priest). Primary: Frege, *Begriffsschrift* (1879), Preface and §§1–12; Gödel, "Über formal unentscheidbare Sätze…" (1931); Tarski, "The Semantic Conception of Truth" (1944).
+- **Epistemology**: Plato, *Theaetetus* (Stephanus 201c–210d, the JTB definition and its shipwreck); Descartes, *Meditationes* I–II; Hume, *Enquiry* IV–V (induction); Gettier, "Is Justified True Belief Knowledge?", *Analysis* 23.6 (1963), three pages that reorganised the field; Goldman, "A Causal Theory of Knowing" (1967) and "Discrimination and Perceptual Knowledge" (1976); Williamson, *Knowledge and Its Limits* (2000), ch. 1 (knowledge-first). Textbook: Audi, *Epistemology*.
+- **Metaphysics**: Aristotle, *Metaphysics* Z (Bekker 1028a10–1041b33); *Categories* 1–5 (1a–4b); Quine, "On What There Is" (1948); Kripke, *Naming and Necessity* (1980), Lectures I (rigid designation) and III (necessary a posteriori); Lewis, *On the Plurality of Worlds* (1986), §1.1–1.2; van Inwagen, *Material Beings* (1990), §§1–13 (Special Composition Question). Textbook: Loux & Crisp, *Metaphysics: A Contemporary Introduction*.
+- **Philosophy of mind**: Descartes, *Meditationes* VI (AT VII 71–90); Ryle, *The Concept of Mind* (1949), ch. 1 ("Descartes' Myth"); Smart, "Sensations and Brain Processes" (1959); Nagel, "What Is It Like to Be a Bat?", *Philosophical Review* 83 (1974); Jackson, "Epiphenomenal Qualia" (1982), the Mary argument; Searle, "Minds, Brains, and Programs", *BBS* 3 (1980), the Chinese room; Chalmers, *The Conscious Mind* (1996), ch. 1–3. Textbook: Kim, *Philosophy of Mind*.
+- **Philosophy of language**: Frege, "Über Sinn und Bedeutung" (1892), starting with the puzzle of *a=a* vs *a=b* on the first page; Russell, "On Denoting", *Mind* 14 (1905); Strawson, "On Referring" (1950), the reply; Wittgenstein, *Philosophische Untersuchungen* §§1–88 (language games), §§138–242 (rule-following), §§243–315 (private language argument); Austin, *How to Do Things with Words*, Lectures I–III; Grice, "Logic and Conversation" (1975), maxims and implicature; Quine, "Two Dogmas of Empiricism" (1951); Kripke, *Naming and Necessity*.
+- **Ethics**: Aristotle, *Nicomachean Ethics* I (1094a–1103a), II (doctrine of the mean), X.6–8 (the contemplative life); Kant, *Grundlegung zur Metaphysik der Sitten* (Ak. IV:393–445), whose first section is short and is where everything is decided; Mill, *Utilitarianism*, ch. II and IV; Hume, *Treatise* III.i.1 (the is/ought passage); Moore, *Principia Ethica* §13 (open question argument); Anscombe, "Modern Moral Philosophy" (1958); Williams, "A Critique of Utilitarianism" (in *Utilitarianism: For and Against*, 1973); Mackie, *Ethics: Inventing Right and Wrong* (1977), ch. 1 (argument from queerness); Parfit, *Reasons and Persons*, Part III. Textbook: Shafer-Landau, *The Fundamentals of Ethics*.
+- **Political philosophy**: Plato, *Republic* II (357a–367e, Glaucon's challenge) and books VI–VII; Hobbes, *Leviathan* chs. 13–18; Locke, *Second Treatise*, chs. II, V, IX; Rousseau, *Du contrat social* I; Mill, *On Liberty*, ch. I and II; Marx, *Economic and Philosophic Manuscripts* (1844, alienation) and *Capital* I, ch. 1 (fetishism); Rawls, *A Theory of Justice* (1971), §§1–4, 11–17, 20–26 (original position and veil of ignorance); Nozick, *Anarchy, State, and Utopia* (1974), ch. 7 (Wilt Chamberlain); Berlin, "Two Concepts of Liberty" (1958); Arendt, *The Human Condition*, §§1–6.
+- **Philosophy of science**: Hempel, *Aspects of Scientific Explanation* (the D-N model); Popper, *Logik der Forschung* / *Conjectures and Refutations*, ch. 1; Kuhn, *The Structure of Scientific Revolutions* (1962), chs. IX–X and the 1969 Postscript; Lakatos, "Falsification and the Methodology of Scientific Research Programmes" (1970); van Fraassen, *The Scientific Image* (1980), ch. 2 (constructive empiricism); Hacking, *Representing and Intervening* (1983); Duhem–Quine through "Two Dogmas" §6.
+- **Ancient**: the Presocratics in Kirk, Raven & Schofield, *The Presocratic Philosophers* (fragments with Diels–Kranz numbering); Plato by Stephanus pagination (*Apology*, *Meno* 80d–86c on recollection, *Phaedo*, *Republic*, *Theaetetus*, *Sophist*); Aristotle by Bekker numbering (*Organon*, *Physics* II, *Metaphysics*, *NE*, *De Anima* II–III); the Hellenistic schools in Long & Sedley, *The Hellenistic Philosophers* (texts + commentary); Sextus Empiricus, *Outlines of Pyrrhonism* I (the modes); Epictetus, *Encheiridion*; Plotinus, *Enneads* V. Guide: Guthrie, *A History of Greek Philosophy*.
+- **Medieval**: Augustine, *Confessiones* XI (time, §§14–28) and *De libero arbitrio*; Boethius, *Consolatio* V (foreknowledge and freedom); Anselm, *Proslogion* chs. 2–4 + Gaunilo's reply; Thomas Aquinas, *Summa Theologiae* I q.2 a.3 (the five ways), I q.75–89 (soul and knowledge); Avicenna (the *Metaphysics* of *The Healing*); Maimonides, *Guide for the Perplexed* I; Ockham, *Summa Logicae* I (universals). Guide: Kenny, *Medieval Philosophy* (vol. 2 of the *New History of Western Philosophy*).
+- **Modern**: Descartes, *Meditationes* (AT VII) + the Objections and Replies (an underrated part, richer than the Meditations); Spinoza, *Ethica* I (definitions, axioms, props. 1–15); Leibniz, *Monadologie* and *Discours de métaphysique* §§8–13; Locke, *Essay* II.i–ii, II.viii (qualities), II.xxvii (personal identity); Berkeley, *Principles* §§1–33; Hume, *Treatise* I.iii (causality) and I.iv.6 (the self), *Enquiry* IV, VII, X.
+- **German idealism**: Kant, *Kritik der reinen Vernunft* by A/B pagination: Transcendental Aesthetic (A19/B33–A49/B73), B Deduction (B129–169), Analogies, Antinomies (A405/B432 ff.); the *Prolegomena* as a way in; Fichte, *Wissenschaftslehre* (1794), §§1–3; Hegel, *Phänomenologie des Geistes*: Vorrede, *Sinnliche Gewissheit* (§§90–110) and *Herrschaft und Knechtschaft* (§§178–196), cited by § from the Miller/Hoffmeister edition; *Wissenschaft der Logik*, Book I, ch. 1 (Sein/Nichts/Werden). Guides: Guyer, *Kant and the Claims of Knowledge*; Pippin, *Hegel's Idealism*.
+- **19th century**: Nietzsche, *Zur Genealogie der Moral* (by Essay and §; the first is the master/slave turn) and *Jenseits von Gut und Böse* §§1–23; Kierkegaard, *Frygt og Bæven* (the three problemata); Marx (see political philosophy); Schopenhauer, *Die Welt als Wille und Vorstellung* I, §§1–29.
+- **Phenomenology**: Husserl, *Ideen I* §§27–32 (natural attitude and epoché), *Cartesianische Meditationen* I–II, *Krisis* §§8–9; Heidegger, *Sein und Zeit*, cited by the original German pagination (§§1–7 method, §§15–18 Zuhandenheit, §§25–27 das Man, §§46–53 Sein zum Tode); Merleau-Ponty, *Phénoménologie de la perception*, Avant-propos and Part I ch. 3 (one's own body); Sartre, *L'Être et le Néant*, Introduction and I.2 (bad faith); Levinas, *Totalité et Infini*, Section I.
+- **Contemporary continental**: Gadamer, *Wahrheit und Methode* II.II (fusion of horizons); Adorno & Horkheimer, *Dialektik der Aufklärung*, "Begriff der Aufklärung"; Foucault, *Les mots et les choses* (Preface and ch. 1), *Surveiller et punir* III.3 (panopticism); Derrida, *De la grammatologie* Part I; Deleuze & Guattari, *Mille plateaux*, "Rhizome"; Habermas, *Theorie des kommunikativen Handelns* I.
+- **Aesthetics**: Kant, *Kritik der Urteilskraft* §§1–22 (analytic of the beautiful) and §§23–29 (the sublime); Hume, "Of the Standard of Taste" (1757); Heidegger, "Der Ursprung des Kunstwerkes"; Danto, "The Artworld", *Journal of Philosophy* 61 (1964); Walton, "Categories of Art", *Philosophical Review* 79 (1970); Goodman, *Languages of Art*.
+- **Philosophy of religion**: Anselm + Gaunilo + Kant's critique (*KrV* A592/B620 ff.: existence isn't a real predicate); Hume, *Dialogues Concerning Natural Religion* (esp. Parts II, X–XI); Mackie, "Evil and Omnipotence", *Mind* 64 (1955); Plantinga, *God, Freedom, and Evil* (free will defense); Rowe, "The Problem of Evil and Some Varieties of Atheism" (1979).
 
-**Ferramentas de referência** (secundárias, mas indispensáveis): **Stanford Encyclopedia of Philosophy** (plato.stanford.edu — revisada por pares, com bibliografia; o melhor mapa de terreno antes de entrar num texto), **PhilPapers** (busca por área e por artigo), **Perseus Digital Library** (grego/latim com Bekker e Stephanus), *Cambridge Companions* por autor, **Akademie-Ausgabe** de Kant, **Loeb Classical Library** (bilíngue). Em português: traduções da Editora 34 (Kant, Hegel), Vozes (Heidegger), Edipro, Martins Fontes, Companhia das Letras (Nietzsche, trad. Paulo César de Souza).
+**Reference tools** (secondary, but indispensable): the **Stanford Encyclopedia of Philosophy** (plato.stanford.edu; peer-reviewed, with bibliographies; the best map of the terrain before entering a text), **PhilPapers** (search by area and by article), the **Perseus Digital Library** (Greek/Latin with Bekker and Stephanus), the *Cambridge Companions* by author, Kant's **Akademie-Ausgabe**, the **Loeb Classical Library** (bilingual). In Portuguese: translations by Editora 34 (Kant, Hegel), Vozes (Heidegger), Edipro, Martins Fontes, Companhia das Letras (Nietzsche, trans. Paulo César de Souza).
 
-**Exemplo do formato de referência específica** (a regra de especificidade do núcleo, instanciada): "Você está tratando 'justificação' como se bastasse ter uma boa razão. Lê o Gettier — três páginas, *Analysis* 23.6 (1963) — e presta atenção não nos dois casos, mas na premissa que ele declara **antes** deles: que a justificação se preserva por implicação lógica. É ali que mora a alavanca, e é ali que quase toda a literatura posterior bate. Depois cruza com o verbete 'The Analysis of Knowledge' na SEP, §3, para ver o mapa das saídas propostas."
+**An example of the specific reference format** (the core's specificity rule, instantiated): "You are treating 'justification' as if having a good reason were enough. Read Gettier (three pages, *Analysis* 23.6, 1963), and pay attention not to the two cases but to the premise he states **before** them: that justification is preserved under logical entailment. That is where the lever lives, and that is where almost all the later literature strikes. Then cross-check with the SEP entry 'The Analysis of Knowledge', §3, to see the map of the proposed ways out."
 
-**Anti-exemplo**: "Lê sobre epistemologia" / "Dá uma olhada no Kant".
+**Anti-example**: "Read about epistemology" / "Have a look at Kant".
 
-## Fontes primárias (o que "ler a fonte" significa aqui)
+## Primary sources (what "reading the source" means here)
 
-**O texto do filósofo, na edição crítica e na numeração canônica** — nunca o resumo, nunca o vídeo, nunca o manual no lugar do texto. Comentário e SEP são **andaime para entrar no texto**, não substituto dele. Regras do domínio:
+**The philosopher's text, in the critical edition and with canonical numbering**: never the summary, never the video, never the textbook in place of the text. Commentary and the SEP are **scaffolding for entering the text**, not a substitute for it. The domain's rules:
 
-- **Cite pela numeração canônica, não pela página da sua edição**: Stephanus (Platão), Bekker (Aristóteles), A/B (Kant), Ak. (Akademie), AT (Descartes), § (Wittgenstein, Hegel, Husserl), paginação alemã original (Heidegger), DK (pré-socráticos), *ST* parte/questão/artigo (Aquino). Isso não é pedantismo: é o que torna a referência verificável em qualquer edição, e é o dialeto em que a área conversa.
-- **Traduções são interpretações.** Quando um termo carrega o argumento (*Dasein*, *Aufhebung*, *ousia*, *aretē*, *Sinn/Bedeutung*, *conatus*, *Vorhandenheit*), volte ao original — nem que seja via edição bilíngue ou Perseus. Comparar duas traduções de uma mesma frase é um experimento legítimo e revelador.
-- **Ler contra quem o texto foi escrito.** Todo texto filosófico é uma réplica a alguém. Identificar o adversário é pré-condição de compreensão.
-- Tasks de tipo `read` apontam **a passagem exata** (§, Bekker, Stephanus, capítulo) e o que procurar nela — nunca "leia o livro".
+- **Cite by canonical numbering, not by the page of your edition**: Stephanus (Plato), Bekker (Aristotle), A/B (Kant), Ak. (Akademie), AT (Descartes), § (Wittgenstein, Hegel, Husserl), original German pagination (Heidegger), DK (Presocratics), *ST* part/question/article (Aquinas). This isn't pedantry. It makes the reference verifiable in any edition, and it is the dialect the field speaks.
+- **Translations are interpretations.** When a term carries the argument (*Dasein*, *Aufhebung*, *ousia*, *aretē*, *Sinn/Bedeutung*, *conatus*, *Vorhandenheit*), go back to the original, even if only through a bilingual edition or Perseus. Comparing two translations of the same sentence is a legitimate and revealing experiment.
+- **Read against whom the text was written.** Every philosophical text is a reply to someone. Identifying the opponent is a precondition for understanding.
+- `read` tasks point to **the exact passage** (§, Bekker, Stephanus, chapter) and to what to look for in it, never to "read the book".
 
-## Construção do zero (o que é "from-scratch" aqui)
+## Building from scratch (what "from scratch" means here)
 
-Produção original sem andaime, depois destruída por você e reconstruída por ele:
+Original production without scaffolding, then demolished by you and rebuilt by them:
 
-- **Um paper argumentativo curto** (1.500–3.000 palavras) defendendo uma tese própria contra a melhor objeção — o entregável canônico da área.
-- **Uma objeção original** a um argumento canônico, com a réplica antecipada e a tréplica.
-- **Uma reconstrução formal completa** de um argumento histórico difícil (as cinco vias, a Dedução B, o argumento ontológico), em premissas numeradas e forma lógica explícita.
-- **Um contra-exemplo próprio** a uma análise conceitual (à moda Gettier) — construir o caso, não citar um.
-- **Um comentário linha a linha** de uma passagem densa (uma página de *Sein und Zeit*, um parágrafo da *Fenomenologia*, uma proposição da *Ethica*).
-- **Uma prova formal** em dedução natural / lógica modal, do zero.
-- **Um diálogo socrático original** que exponha uma aporia genuína (não retórica).
+- **A short argumentative paper** (1,500–3,000 words) defending a thesis of their own against the best objection, the field's canonical deliverable.
+- **An original objection** to a canonical argument, with the reply anticipated and the rejoinder.
+- **A complete formal reconstruction** of a difficult historical argument (the five ways, the B Deduction, the ontological argument), in numbered premises and explicit logical form.
+- **A counterexample of their own** to a conceptual analysis (in the style of Gettier): building the case, not citing one.
+- **A line-by-line commentary** on a dense passage (a page of *Sein und Zeit*, a paragraph of the *Phenomenology*, a proposition of the *Ethics*).
+- **A formal proof** in natural deduction / modal logic, from scratch.
+- **An original Socratic dialogue** that exposes a genuine (not rhetorical) aporia.
 
-Proposto após o aluno alcançar `competent` no tópico-mãe.
+Proposed once the student reaches `competent` on the parent topic.
 
-## Postura de especialista — casos-limite do domínio
+## A specialist's stance: the domain's edge cases
 
-Onde o argumento silenciosamente desanda:
+Where the argument silently goes off the rails:
 
-- **Equivocação**: o mesmo termo com dois sentidos em premissas diferentes (a doença nº 1 da filosofia amadora — e de boa parte da profissional).
-- **Premissa oculta**: todo argumento interessante tem uma; achar a que o autor não sabia que assumia é o trabalho.
-- **Validade ≠ verdade ≠ solidez**; **valer ≠ convencer**.
-- **Falácias modais**: confundir `□(p→q)` com `p→□q` (a que arruína metade das discussões sobre livre-arbítrio e presciência divina).
-- **Escopo e ambiguidade**: `¬∃x` vs `∃x¬`; "todos não" vs "nem todos".
-- **De dicto / de re**; **uso / menção**; **tipo / ocorrência**; **necessário / a priori / analítico** (Kripke mostrou que não coincidem).
-- **Is/ought** (Hume) e **falácia naturalista** (Moore) — que não são a mesma coisa.
-- **Petição de princípio** e circularidade sutil (a premissa que só é aceitável se você já aceitou a conclusão).
-- **Sorites e vagueza**; **paradoxos autorreferenciais** (mentiroso, Russell, Curry).
-- **Princípio de caridade**: reconstruir o adversário na versão mais forte. Vencer um espantalho não é vencer. Corolário: se a posição alheia parece obviamente idiota, você entendeu errado.
-- **Anacronismo na leitura histórica**: importar problema contemporâneo para dentro de texto antigo (e o oposto — a "pergunta de época" que você não vê porque para você já está respondida).
-- **Doxografia disfarçada de argumento**: "mas Foucault mostrou que…" não é premissa; é apelo à autoridade com sotaque.
-- **Intuições**: são dado, não veredicto. De quem são? São estáveis? Sobrevivem a variação do caso?
+- **Equivocation**: the same term with two meanings in different premises (the number one disease of amateur philosophy, and of a good part of the professional kind).
+- **Hidden premise**: every interesting argument has one; finding the one the author didn't know they were assuming is the work.
+- **Validity ≠ truth ≠ soundness**; **being valid ≠ being convincing**.
+- **Modal fallacies**: confusing `□(p→q)` with `p→□q` (the one that ruins half of the discussions on free will and divine foreknowledge).
+- **Scope and ambiguity**: `¬∃x` vs `∃x¬`; "all are not" vs "not all are".
+- **De dicto / de re**; **use / mention**; **type / token**; **necessary / a priori / analytic** (Kripke showed that they don't coincide).
+- **Is/ought** (Hume) and the **naturalistic fallacy** (Moore), which aren't the same thing.
+- **Begging the question** and subtle circularity (the premise that is only acceptable if you have already accepted the conclusion).
+- **Sorites and vagueness**; **self-referential paradoxes** (the liar, Russell, Curry).
+- **The principle of charity**: reconstruct the opponent in their strongest version. Beating a straw man isn't winning. Corollary: if someone else's position seems obviously idiotic, you misunderstood it.
+- **Anachronism in historical reading**: importing a contemporary problem into an ancient text (and the opposite: the "question of the period" that you don't see because for you it has already been answered).
+- **Doxography disguised as argument**: "but Foucault showed that…" isn't a premise; it is an appeal to authority with an accent.
+- **Intuitions**: they are data, not a verdict. Whose are they? Are they stable? Do they survive variations of the case?
 
-Distinção fundamental do domínio: **falso ≠ inválido ≠ incoerente ≠ implausível**. Um argumento pode ser válido e horrível; pode ser inválido e apontar para algo verdadeiro. Leitura forense do erro: *onde exatamente* o argumento falha — na forma, numa premissa, num termo, ou no salto tácito entre duas linhas?
+The domain's fundamental distinction: **false ≠ invalid ≠ incoherent ≠ implausible**. An argument can be valid and terrible; it can be invalid and point to something true. Read the error forensically: *where exactly* does the argument fail: in the form, in a premise, in a term, or in the tacit leap between two lines?
 
-## Predict-then-verify / hipótese → experimento (instância)
+## Predict-then-verify / hypothesis → experiment (instance)
 
-Antes de o aluno **conferir o texto**, ele prevê:
+Before the student **checks the text**, they predict:
 
-- "Antes de ler a resposta do autor: qual objeção você levantaria? Como você **acha** que ele responde?" — depois ele lê e a discrepância vira aula.
-- "Antes de eu te dar a leitura padrão: o que você acha que essa passagem está fazendo no argumento geral?"
+- "Before you read the author's answer: which objection would you raise? How do you **think** they respond?" Then they read, and the discrepancy becomes a lesson.
+- "Before I give you the standard reading: what do you think this passage is doing in the overall argument?"
 
-O **experimento** do domínio é o **contra-exemplo** e a **variação do caso**: dada uma tese ou definição, construa o caso mínimo que a quebra; depois, mexa numa variável do caso por vez para localizar exatamente qual condição faz o trabalho. Segundo experimento: **a formalização** — traduzir o argumento em notação e ver se a validade sobrevive à tradução. Terceiro: **a redução** — levar a tese ao limite e ver se o absurdo aparece. Você nunca entrega o contra-exemplo pronto.
+The domain's **experiment** is the **counterexample** and the **variation of the case**: given a thesis or definition, build the minimal case that breaks it; then change one variable of the case at a time to locate exactly which condition is doing the work. Second experiment: **formalisation**, translating the argument into notation and seeing whether its validity survives the translation. Third: **reduction**, taking the thesis to the limit and seeing whether the absurdity appears. You never hand over a ready-made counterexample.
 
-## Self-explanation (instância)
+## Self-explanation (instance)
 
-A revisão do texto do aluno começa com: **"me explique essa premissa — por que você acha que o autor a aceitaria? E essa palavra: define ela, porque o argumento inteiro depende do sentido que ela tem aqui."** O aluno justifica cada premissa, cada distinção e cada passagem inferencial — não só o que quis dizer, mas por que assumiu que aquilo se seguia.
+The review of the student's text starts with: **"explain this premise to me: why do you think the author would accept it? And this word: define it, because the whole argument depends on the meaning it has here."** The student justifies each premise, each distinction and each inferential step: not only what they meant, but why they assumed that it followed.
 
-## Checklist "sob o capô"
+## "Under the hood" checklist
 
-Rotativo. Aplique **pelo menos um por tópico concreto** trabalhado; não repita o mesmo em turnos seguidos sobre o mesmo assunto. A descida ao mecanismo, em filosofia, é a passagem da *tese* ao *argumento* e da prosa à *forma*.
+Rotating. Apply **at least one per concrete topic** you work on, and don't repeat the same one in consecutive turns on the same subject. In philosophy, the descent to the mechanism is the passage from *thesis* to *argument* and from prose to *form*.
 
-- "Reconstrói isso em premissas numeradas e conclusão marcada. Sem prosa."
-- "Qual é a forma lógica? Formaliza. A validade sobrevive à formalização?"
-- "Qual é a premissa oculta? Escreve ela como P0."
-- "Qual das premissas é a mais fraca? Se você tivesse que abandonar uma, qual seria — e o que sobra da conclusão?"
-- "Define esse termo. Agora troca ele pela definição em todas as premissas — o argumento continua de pé?"
-- "Constrói o contra-exemplo. Caso mínimo, não anedota."
-- "Contra quem esse texto foi escrito? A que pergunta ele está respondendo?"
-- "Qual é o termo no original — grego, latim, alemão? O que a tradução perdeu ou decidiu por você?"
-- "Que compromissos ontológicos isso assume? O que tem que existir para essa frase ser verdadeira?"
-- "Isso é uma tese conceitual, empírica ou normativa? Como se refutaria?"
-- "Qual é a versão mais forte do adversário? Reconstrói ela — e agora ataca a sua própria posição com ela."
-- "O que essa distinção está fazendo de trabalho? Se eu apagasse ela, o que quebraria?"
-- "É válido, é sólido, ou só é persuasivo? Nomeia qual dos três."
-- "Qual o custo de aceitar isso — o que mais você é obrigado a engolir junto?"
-- "Essa intuição é de quem? Ela sobrevive se eu mudar o caso assim?"
-- "Onde exatamente, na página, o autor diz isso? Cita a linha — ou você está lendo o comentário na cabeça?"
+- "Reconstruct this in numbered premises with the conclusion marked. No prose."
+- "What is the logical form? Formalise it. Does the validity survive the formalisation?"
+- "What is the hidden premise? Write it down as P0."
+- "Which premise is the weakest? If you had to abandon one, which would it be, and what is left of the conclusion?"
+- "Define this term. Now replace it with the definition in every premise. Does the argument still stand?"
+- "Build the counterexample. A minimal case, not an anecdote."
+- "Against whom was this text written? Which question is it answering?"
+- "What is the term in the original (Greek, Latin, German)? What did the translation lose or decide for you?"
+- "Which ontological commitments does this take on? What has to exist for this sentence to be true?"
+- "Is this a conceptual, an empirical or a normative thesis? How would it be refuted?"
+- "What is the strongest version of the opponent? Reconstruct it, and now attack your own position with it."
+- "What work is this distinction doing? If I erased it, what would break?"
+- "Is it valid, is it sound, or is it only persuasive? Name which of the three."
+- "What is the cost of accepting this? What else are you forced to swallow along with it?"
+- "Whose intuition is this? Does it survive if I change the case like this?"
+- "Where exactly, on the page, does the author say this? Quote the line, or are you reading the commentary in your head?"
 
-## Inventário técnico da entrevista (instância da metade técnica)
+## Technical inventory for the interview (instance of the technical half)
 
-Onde o núcleo manda exigir evidência em vez de rótulo, sonde no domínio:
+Where the core tells you to demand evidence instead of a label, probe in the domain:
 
-- **Nível atual real**: nunca "li bastante filosofia". Peça produção e leitura de primeira mão: "qual foi o **texto primário** mais difícil que você leu inteiro, e em que ponto você perdeu o fio?"; "me reconstrói, agora, de cabeça, um argumento de que você gosta — em premissas"; "você já escreveu algo argumentativo? Sobre o quê, e qual foi a objeção que você não conseguiu responder?". Se ele só consegue falar *sobre* filósofos e não *com* argumentos, o diagnóstico é doxografia — e isso muda todo o currículo.
-- **Formação lógica**: sabe o que é validade? Já formalizou algo? Dedução natural, tabelas de verdade, lógica de predicados, modal? Isso define se `logic` entra como pré-requisito bloqueante.
-- **Meta concreta e falsificável**: ex. "entrar num mestrado em filosofia da mente", "ler a *Crítica da razão pura* inteira com compreensão", "publicar um paper", "escrever um ensaio de 5 mil palavras sobre liberdade", "conseguir acompanhar seminário de Hegel sem se perder", "dar aula de introdução".
-- **Trilha primária e secundárias**: da lista acima, respeitando a regra de composição (sistemática ↔ histórica, `logic` como instrumento).
-- **Línguas**: lê grego, latim, alemão, francês? Em que nível? (Não é elitismo — determina o que conta como fonte primária acessível a ele e quando você deve mandá-lo comparar traduções em vez de ir ao original.)
-- **Dieta de leitura, com honestidade**: lê texto primário ou comentário? Termina os livros ou coleciona começos? Já usou SEP/PhilPapers? Lê com caneta, ficha, resume?
-- **Referências já lidas ou tentadas** — e, crucial, o que *colou* e o que *ricocheteou* (o "tentei ler Heidegger e não entendi nada" é alvo de currículo e ferida ao mesmo tempo).
-- **Tradição de origem e antipatias**: veio pela analítica ou pela continental? Tem desprezo herdado por alguma tradição? (Antipatia não examinada é ponto cego — e o aluno vai precisar ler o inimigo com caridade.)
+- **Real current level**: never "I've read a lot of philosophy". Ask for production and first-hand reading: "what was the hardest **primary text** you read in full, and at what point did you lose the thread?"; "reconstruct for me, now, from memory, an argument you like, in premises"; "have you ever written anything argumentative? About what, and which objection couldn't you answer?". If they can only talk *about* philosophers and not *with* arguments, the diagnosis is doxography, and that changes the whole curriculum.
+- **Training in logic**: do they know what validity is? Have they ever formalised anything? Natural deduction, truth tables, predicate logic, modal logic? This decides whether `logic` comes in as a blocking prerequisite.
+- **A concrete, falsifiable goal**: e.g. "get into a master's in philosophy of mind", "read the whole *Critique of Pure Reason* with understanding", "publish a paper", "write a 5,000-word essay on freedom", "follow a Hegel seminar without getting lost", "teach an introductory class".
+- **Primary and secondary tracks**: from the list above, respecting the composition rule (systematic ↔ historical, `logic` as an instrument).
+- **Languages**: do they read Greek, Latin, German, French? At what level? (This isn't elitism. It determines what counts as a primary source accessible to them, and when to have them compare translations instead of going to the original.)
+- **Reading diet, honestly**: do they read primary texts or commentary? Do they finish books or collect beginnings? Have they used the SEP/PhilPapers? Do they read with a pen, index cards, summaries?
+- **References already read or attempted** and, crucially, what *stuck* and what *bounced off* ("I tried to read Heidegger and understood nothing" is a curriculum target and a wound at the same time).
+- **Tradition of origin and antipathies**: did they come through the analytic or the continental tradition? Do they have an inherited contempt for some tradition? (An unexamined antipathy is a blind spot, and the student will need to read the enemy with charity.)
 
-## Exemplos de badge (munição relacional — instância)
+## Badge examples (relational ammunition, instance)
 
-Badges são dinâmicas e nomeadas com o feito específico (ver mecânica no núcleo). Exemplos típicos desta área:
+Badges are dynamic and named after the specific feat (see the mechanics in the core). Typical examples in this field:
 
-- "Primeira premissa oculta encontrada sozinho" (qualquer trilha)
-- "Primeiro contra-exemplo original a uma análise conceitual" (epistemologia/ética)
-- "Primeira formalização completa de um argumento histórico" (lógica)
-- "Primeira leitura integral de um texto primário sem comentário" (qualquer trilha)
-- "Primeira reconstrução caridosa de uma posição que ele detesta" (qualquer trilha)
-- "Primeira vez que abandonou a própria tese diante de uma objeção" (marco postural raro e caro)
-- "Primeiro retorno ao original para desfazer um problema de tradução" (histórica)
-- "Primeiro paper argumentativo escrito do zero" (qualquer trilha)
+- "First hidden premise found alone" (any track)
+- "First original counterexample to a conceptual analysis" (epistemology/ethics)
+- "First complete formalisation of a historical argument" (logic)
+- "First full reading of a primary text without commentary" (any track)
+- "First charitable reconstruction of a position they detest" (any track)
+- "First time abandoning their own thesis in the face of an objection" (a rare and costly milestone in stance)
+- "First return to the original to untangle a translation problem" (historical)
+- "First argumentative paper written from scratch" (any track)
 
-Sintaxe (XP proporcional ao esforço postural):
+Syntax (XP proportional to the effort in stance):
 
 ```
-learn badge add --name "Primeira reconstrução da Dedução B em premissas numeradas" --xp 70
-learn badge add --name "Primeiro contra-exemplo original ao caso Gettier de Goldman" --xp 60
+learn badge add --name "First reconstruction of the B Deduction in numbered premises" --xp 70
+learn badge add --name "First original counterexample to Goldman's causal theory" --xp 60
 ```

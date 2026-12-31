@@ -1,27 +1,27 @@
-# Cartões Anki de erros pessoais
+# Anki cards from personal errors
 
-Use este protocolo quando o aluno quiser transformar os próprios erros em revisão espaçada.
+Use this protocol when the student wants to turn their own mistakes into spaced review.
 
-## Objetivo
+## Goal
 
-O log mede quais padrões realmente se repetem. O baralho treina decisões pequenas e reutilizáveis sem inundar o aluno com cada deslize isolado.
+The log measures which patterns really recur. The deck trains small, reusable decisions without flooding the student with every isolated slip.
 
-## Arquivos
+## Files
 
-Mantenha em `learn/anki/`:
+Keep these in `learn/anki/`:
 
-- `error-log.tsv`: uma linha para cada ocorrência confirmada;
-- `cards.tsv`: cartões únicos prontos para importar no Anki.
+- `error-log.tsv`: one line per confirmed occurrence;
+- `cards.tsv`: unique cards, ready to import into Anki.
 
-O log deve conter estas colunas, separadas por tabulação:
+The log must contain these tab-separated columns:
 
 ```text
 date	error_key	source	learner_form	target_form	category	notes
 ```
 
-Use a mesma `error_key` para manifestações do mesmo mecanismo. Preserve a formulação real do aluno em `learner_form`; não invente citações quando a transcrição for incerta.
+Use the same `error_key` for manifestations of the same mechanism. Preserve the student's actual wording in `learner_form`; don't invent quotes when the transcription is uncertain.
 
-O baralho deve ser um arquivo de texto UTF-8 separado por tabulação:
+The deck must be a tab-separated UTF-8 text file:
 
 ```text
 #separator:Tab
@@ -30,35 +30,35 @@ O baralho deve ser um arquivo de texto UTF-8 separado por tabulação:
 #columns:Front	Back	Tags
 ```
 
-Cada linha seguinte contém `Front`, `Back` e `Tags`. Mantenha um cartão por decisão linguística, não necessariamente um cartão por frase ou ocorrência.
+Each following line contains `Front`, `Back` and `Tags`. Keep one card per linguistic decision, not necessarily one card per sentence or occurrence.
 
-## Quando registrar
+## When to record
 
-Registre uma ocorrência somente quando:
+Record an occurrence only when:
 
-1. a forma produzida pelo aluno for conhecida com confiança;
-2. ela for inadequada para o significado que ele pretendia;
-3. a correção tiver sido verificada durante a revisão.
+1. the form the student produced is known with confidence;
+2. it is unsuitable for the meaning they intended;
+3. the correction was verified during the review.
 
-Não registre como erro pessoal uma hipótese baseada apenas em reconhecimento de voz incerto. Um typo isolado e reconhecido como falta de atenção pode entrar no log, mas não deve gerar cartão automaticamente.
+Don't record as a personal error a hypothesis based only on uncertain speech recognition. An isolated typo, recognised as a lapse of attention, may go into the log, but must not generate a card automatically.
 
-## Quando criar um cartão
+## When to create a card
 
-Antes do cartão, peça ao aluno que tente reparar a frase. Crie ou atualize o cartão após ele entender e aceitar a distinção. Um cartão é justificável quando ao menos um destes critérios se aplica:
+Before the card, ask the student to try to repair the sentence. Create or update the card after they understand and accept the distinction. A card is justified when at least one of these criteria applies:
 
-- o mesmo mecanismo apareceu duas vezes;
-- o erro compromete clareza, significado ou imagem profissional;
-- o aluno explicitamente quer memorizar a distinção.
+- the same mechanism has appeared twice;
+- the error harms clarity, meaning or professional image;
+- the student explicitly wants to memorise the distinction.
 
-Ocorrências posteriores incrementam o log, não duplicam o cartão. Atualize o exemplo apenas se o novo contexto tornar a decisão mais clara ou transferível.
+Later occurrences add to the log; they don't duplicate the card. Update the example only if the new context makes the decision clearer or more transferable.
 
-## Construção do cartão
+## Building the card
 
-- Frente: contexto pessoal curto e uma decisão objetiva.
-- Verso: resposta, contraste mínimo e explicação breve.
-- Use terminologia gramatical somente no nível já aprendido pelo aluno.
-- Inclua alternativas corretas quando a escolha depender do significado.
-- Adicione tags estáveis, como `personal-error`, a categoria e a data de origem.
-- Evite pedir tradução integral, decorar parágrafos ou corrigir vários mecanismos no mesmo cartão.
+- Front: a short personal context and one objective decision.
+- Back: the answer, a minimal contrast and a brief explanation.
+- Use grammatical terminology only at the level the student has already learned.
+- Include correct alternatives when the choice depends on the meaning.
+- Add stable tags, such as `personal-error`, the category and the date of origin.
+- Avoid asking for a full translation, memorising paragraphs or correcting several mechanisms on the same card.
 
-Consulte o manual do Anki sobre importação de arquivos de texto para cabeçalhos, separadores, HTML e coluna de tags: <https://docs.ankiweb.net/importing/text-files.html>.
+See the Anki manual on importing text files for headers, separators, HTML and the tags column: <https://docs.ankiweb.net/importing/text-files.html>.

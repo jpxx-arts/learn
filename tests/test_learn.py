@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Testes unitários do CLI `learn`.
+"""Unit tests for the `learn` CLI.
 
-Carrega bin/learn como módulo (arquivo sem extensão .py) e exercita cada handler
-contra um diretório de estado temporário. Cobre o caminho feliz e os enforcements
-(gates de mastery, cognitive load, honestidade do nível, espaçamento).
+Loads bin/learn as a module (it has no .py extension) and runs each handler against
+a temporary state directory. Covers the happy path and the enforcement (mastery
+gates, cognitive load, honest levels, spacing).
 
-Rodar:  python3 tests/test_learn.py        (ou: python3 -m unittest -v)
+Run:  python3 tests/test_learn.py        (or: python3 -m unittest -v)
 """
 
 import argparse
@@ -34,24 +34,24 @@ class Base(unittest.TestCase):
 
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
-        learn._TODAY_OVERRIDE = None  # evita vazar override de data entre testes
+        learn._TODAY_OVERRIDE = None  # don't leak the date override between tests
 
     def call(self, fn, **kw):
-        """Invoca um handler, captura stdout, devolve o texto impresso."""
+        """Call a handler, capture stdout and return the printed text."""
         buf = io.StringIO()
         with redirect_stdout(buf), redirect_stderr(io.StringIO()):
             fn(self.store, argparse.Namespace(**kw))
         return buf.getvalue()
 
     def call_fail(self, fn, **kw):
-        """Invoca um handler que deve abortar via die(); devolve o exit code."""
+        """Call a handler that must abort through die(); return the exit code."""
         with redirect_stderr(io.StringIO()), redirect_stdout(io.StringIO()):
             with self.assertRaises(SystemExit) as cm:
                 fn(self.store, argparse.Namespace(**kw))
         return cm.exception.code
 
     def call_stdin(self, fn, stdin_text, expect_fail=False, **kw):
-        """Invoca um handler que lê de stdin, injetando `stdin_text`."""
+        """Call a handler that reads stdin, feeding it `stdin_text`."""
         import sys
         old, sys.stdin = sys.stdin, io.StringIO(stdin_text)
         try:
@@ -71,7 +71,7 @@ class Base(unittest.TestCase):
         return self.call(learn.cmd_topic_touch, name=name, track=track,
                          depends=depends, unlocks=unlocks)
 
-    def add_weakness(self, name="confunde X com Y", severity=2, related=None,
+    def add_weakness(self, name="confuses X with Y", severity=2, related=None,
                      track="systems", notes=""):
         return self.call(learn.cmd_weakness_add, name=name, severity=severity,
                          related=related, track=track, notes=notes)
@@ -93,7 +93,7 @@ class TestInit(Base):
 
     def test_idempotent(self):
         out = self.call(learn.cmd_init)
-        self.assertIn("já existe", out)
+        self.assertIn("already exists", out)
 
     def test_starts_with_zero_xp(self):
         self.assertEqual(self.xp(), 0)
@@ -117,8 +117,8 @@ class TestTopics(Base):
     def test_touch_existing_is_revisit_without_xp(self):
         self.touch("paging")
         out = self.touch("paging")
-        self.assertIn("já existe", out)
-        self.assertEqual(self.xp(), 10)  # não somou de novo
+        self.assertIn("already exists", out)
+        self.assertEqual(self.xp(), 10)  # not added again
 
     def test_cognitive_load_blocks_fourth_active(self):
         self.touch("a"); self.touch("b"); self.touch("c")
@@ -136,7 +136,7 @@ class TestTopics(Base):
     def test_activate_enforces_max(self):
         self.touch("a"); self.touch("b"); self.touch("c")
         self.call(learn.cmd_topic_park, name="a")
-        self.touch("d")  # a parqueado, agora ativos: b,c,d
+        self.touch("d")  # a is parked; active now: b,c,d
         code = self.call_fail(learn.cmd_topic_activate, name="a")
         self.assertEqual(code, 1)
 
@@ -200,7 +200,7 @@ class TestMasteryGate(Base):
         self._ready()
         self.call(learn.cmd_topic_mastered, name="paging", force=False)
         out = self.call(learn.cmd_topic_mastered, name="paging", force=False)
-        self.assertIn("já está mastered", out)
+        self.assertIn("already mastered", out)
 
 
 class TestSpacing(Base):
@@ -218,24 +218,24 @@ class TestSpacing(Base):
     def test_affinity_surfaced_by_structural_relation(self):
         self.add_weakness(related=["paging"])
         out = self.touch("paging")
-        self.assertIn("AFINIDADE", out)
+        self.assertIn("AFFINITY", out)
 
     def test_same_track_but_unrelated_is_not_affinity(self):
-        # mesma trilha, mas sem relação estrutural -> NÃO deve aparecer como afinidade
+        # same track without a structural relation -> must NOT show up as affinity
         self.add_weakness(track="systems", related=["scheduling"])
         out = self.touch("paging", track="systems")
-        self.assertNotIn("AFINIDADE", out)
+        self.assertNotIn("AFFINITY", out)
 
     def test_due_surfaced_after_threshold(self):
         self.add_weakness(track="networks", related=["unrelated"])
         for i in range(5):
             self.touch(f"t{i}", track="systems")
-            if i < 2:  # mantém ≤3 ativos parqueando
+            if i < 2:  # keep ≤3 active by parking
                 self.call(learn.cmd_topic_park, name=f"t{i}")
             else:
                 self.call(learn.cmd_topic_park, name=f"t{i}")
         out = self.touch("final", track="systems")
-        self.assertIn("VENCIDA", out)
+        self.assertIn("OVERDUE", out)
 
 
 class TestWeaknesses(Base):
@@ -260,7 +260,7 @@ class TestWeaknesses(Base):
         w = self.store.load("weaknesses")["weaknesses"][0]
         self.assertEqual(w["concepts_since_last_touch"], 0)
         self.assertEqual(w["status"], "open")
-        self.assertEqual(self.xp(), 10)  # touch não dá XP de weakness
+        self.assertEqual(self.xp(), 10)  # touch gives no weakness XP
 
     def test_resolve_unknown_dies(self):
         self.assertEqual(self.call_fail(learn.cmd_weakness_resolve, id=99), 1)
@@ -271,19 +271,19 @@ class TestTasks(Base):
         self.add_task(title="walker")
         self.call(learn.cmd_task_submit, id=1)
         self.assertEqual(self.store.load("tasks")["tasks"][0]["status"], "submitted")
-        self.call(learn.cmd_task_accept, id=1, feedback="bom")
+        self.call(learn.cmd_task_accept, id=1, feedback="good")
         t = self.store.load("tasks")["tasks"][0]
         self.assertEqual(t["status"], "accepted")
-        self.assertEqual(t["feedback"], "bom")
+        self.assertEqual(t["feedback"], "good")
         self.assertEqual(self.xp(), 15)
 
     def test_reject_returns_to_pending_with_feedback(self):
         self.add_task()
         self.call(learn.cmd_task_submit, id=1)
-        self.call(learn.cmd_task_reject, id=1, feedback="faltou edge case")
+        self.call(learn.cmd_task_reject, id=1, feedback="missed an edge case")
         t = self.store.load("tasks")["tasks"][0]
         self.assertEqual(t["status"], "pending")
-        self.assertEqual(t["feedback"], "faltou edge case")
+        self.assertEqual(t["feedback"], "missed an edge case")
 
     def test_edit_rescopes_metadata_only(self):
         self.add_task(title="boot", type="read", topic="boot-sequence", desc="old")
@@ -343,10 +343,10 @@ class TestTasks(Base):
 class TestProgress(Base):
     def test_level_set_records_name_and_evidence(self):
         self.call(learn.cmd_level_set, track="systems", n=3,
-                  because="lê mm.rs com fricção razoável")
+                  because="reads mm.rs with reasonable friction")
         lv = self.store.load("progress")["levels"]["systems"]
         self.assertEqual(lv["n"], 3)
-        self.assertEqual(lv["name"], "Iniciante Avançado")
+        self.assertEqual(lv["name"], "Advanced Beginner")
         self.assertIn("mm.rs", lv["because"])
 
     def test_level_out_of_range_dies(self):
@@ -355,13 +355,13 @@ class TestProgress(Base):
 
     def test_level_does_not_change_xp(self):
         self.call(learn.cmd_level_set, track="systems", n=2, because="x")
-        self.assertEqual(self.xp(), 0)  # nível é cosmético-desacoplado de XP
+        self.assertEqual(self.xp(), 0)  # levels are decoupled from XP
 
     def test_badge_appends_and_awards_xp(self):
-        self.call(learn.cmd_badge_add, name="Primeiro allocator", xp=80)
+        self.call(learn.cmd_badge_add, name="First allocator", xp=80)
         prog = self.store.load("progress")
         self.assertEqual(len(prog["badges"]), 1)
-        self.assertEqual(prog["badges"][0]["name"], "Primeiro allocator")
+        self.assertEqual(prog["badges"][0]["name"], "First allocator")
         self.assertEqual(self.xp(), 80)
 
     def test_recap_appends_session_line(self):
@@ -372,31 +372,31 @@ class TestProgress(Base):
 
 
 class TestProfile(Base):
-    FULL = ('{"handle": "jpxx", '
-            '"human": {"deep_why": "provar a mim mesmo", "wounds": "ponteiros"}, '
+    FULL = ('{"handle": "ada", '
+            '"human": {"deep_why": "prove it to myself", "wounds": "pointers"}, '
             '"technical": {"primary_track": "systems", "languages": "C, Rust"}}')
 
     def test_set_writes_fields(self):
         self.call_stdin(learn.cmd_profile_set, self.FULL)
         p = self.store.load("profile")
-        self.assertEqual(p["handle"], "jpxx")
-        self.assertEqual(p["human"]["deep_why"], "provar a mim mesmo")
+        self.assertEqual(p["handle"], "ada")
+        self.assertEqual(p["human"]["deep_why"], "prove it to myself")
         self.assertEqual(p["technical"]["primary_track"], "systems")
 
     def test_set_preserves_start_date(self):
         original = self.store.load("profile")["start_date"]
-        self.call_stdin(learn.cmd_profile_set, '{"handle": "jpxx"}')
+        self.call_stdin(learn.cmd_profile_set, '{"handle": "ada"}')
         self.assertEqual(self.store.load("profile")["start_date"], original)
 
     def test_partial_update_deep_merges(self):
         self.call_stdin(learn.cmd_profile_set, self.FULL)
-        # update parcial: acrescenta um campo aninhado sem apagar os irmãos
+        # partial update: adds a nested field without dropping its siblings
         self.call_stdin(learn.cmd_profile_set,
                         '{"technical": {"references_studied": "OSTEP"}}')
         tech = self.store.load("profile")["technical"]
         self.assertEqual(tech["references_studied"], "OSTEP")
-        self.assertEqual(tech["languages"], "C, Rust")  # preservado
-        self.assertEqual(tech["primary_track"], "systems")  # preservado
+        self.assertEqual(tech["languages"], "C, Rust")  # preserved
+        self.assertEqual(tech["primary_track"], "systems")  # preserved
 
     def test_invalid_json_dies(self):
         self.assertEqual(self.call_stdin(learn.cmd_profile_set, "{nope", expect_fail=True), 1)
@@ -447,10 +447,10 @@ class TestNewVerbs(Base):
 
     def test_trap_appends(self):
         self.touch("paging")
-        self.call(learn.cmd_topic_trap, name="paging", text="acha que malloc dá RAM física")
-        self.call(learn.cmd_topic_trap, name="paging", text="ignora a TLB")
+        self.call(learn.cmd_topic_trap, name="paging", text="thinks malloc returns physical RAM")
+        self.call(learn.cmd_topic_trap, name="paging", text="ignores the TLB")
         self.assertEqual(self.store.load("curriculum")["topics"]["paging"]["traps"],
-                         ["acha que malloc dá RAM física", "ignora a TLB"])
+                         ["thinks malloc returns physical RAM", "ignores the TLB"])
 
 
 class TestDate(Base):
@@ -465,7 +465,7 @@ class TestDate(Base):
 class TestGit(Base):
     def setUp(self):
         if not shutil.which("git"):
-            self.skipTest("git não disponível")
+            self.skipTest("git not available")
         super().setUp()
         self.root = str(self.store.root)
         subprocess.run(["git", "init", "-q", self.root], check=True)
@@ -486,8 +486,8 @@ class TestGit(Base):
         self.assertEqual(self.last_msg(), "docs(paging): weakness #1 opened")
 
     def test_badge_commit_scope_learn(self):
-        self.call(learn.cmd_badge_add, name="Primeiro allocator", xp=80)
-        self.assertEqual(self.last_msg(), "docs(learn): badge: Primeiro allocator")
+        self.call(learn.cmd_badge_add, name="First allocator", xp=80)
+        self.assertEqual(self.last_msg(), "docs(learn): badge: First allocator")
 
     def test_msg_and_scope_override(self):
         self.store.msg_override = "T2 accepted"
@@ -499,8 +499,8 @@ class TestGit(Base):
 
     def test_non_milestone_does_not_commit(self):
         before = self.n_commits()
-        self.touch("paging")          # touch não é marco
-        self.call(learn.cmd_topic_rate, name="paging", value="green")  # rate idem
+        self.touch("paging")          # touch isn't a milestone
+        self.call(learn.cmd_topic_rate, name="paging", value="green")  # nor is rate
         self.assertEqual(self.n_commits(), before)
 
     def test_no_commit_flag(self):
@@ -510,8 +510,8 @@ class TestGit(Base):
         self.assertEqual(self.n_commits(), before)
 
     def test_only_state_is_staged(self):
-        # um arquivo fora de state/ não deve entrar no commit do CLI
-        (self.store.root / "roadmap.md").write_text("norte editável")
+        # a file outside state/ must not end up in the CLI's commit
+        (self.store.root / "roadmap.md").write_text("editable north")
         self.call(learn.cmd_badge_add, name="b", xp=10)
         tracked = subprocess.run(["git", "-C", self.root, "ls-files"],
                                  capture_output=True, text=True).stdout
@@ -519,7 +519,7 @@ class TestGit(Base):
         self.assertNotIn("roadmap.md", tracked)
 
     def test_files_the_student_staged_stay_staged(self):
-        (self.store.root / "roadmap.md").write_text("norte")
+        (self.store.root / "roadmap.md").write_text("north")
         subprocess.run(["git", "-C", self.root, "add", "roadmap.md"], check=True)
         self.call(learn.cmd_badge_add, name="b", xp=10)
         files = subprocess.run(["git", "-C", self.root, "show", "--name-only", "--format=", "HEAD"],
@@ -532,7 +532,7 @@ class TestGit(Base):
 
 
 class TestParserEnforcement(unittest.TestCase):
-    """Enforcements feitos no nível do argparse (antes de qualquer handler)."""
+    """Rules enforced by argparse, before any handler runs."""
 
     def _fails(self, argv):
         with redirect_stderr(io.StringIO()):
@@ -567,9 +567,9 @@ class Board(Base):
 
     def test_renders_fresh_state(self):
         out = self.board()
-        for header in ["LEARN", "TÓPICOS ATIVOS", "TAREFAS", "PONTOS FRACOS"]:
+        for header in ["LEARN", "ACTIVE TOPICS", "TASKS", "WEAKNESSES"]:
             self.assertIn(header, out)
-        self.assertIn("sem nível avaliado", out)
+        self.assertIn("no level assessed", out)
 
     def test_no_ansi_when_plain(self):
         self.touch("x")
@@ -582,26 +582,26 @@ class Board(Base):
         self.assertIn("(1/3)", out)
 
     def test_shows_task_with_submitted_note(self):
-        self.call(learn.cmd_task_add, title="Ler TLPI", type="read", topic="vm", desc="")
+        self.call(learn.cmd_task_add, title="Read TLPI", type="read", topic="vm", desc="")
         self.call(learn.cmd_task_submit, id=1)
         out = self.board()
-        self.assertIn("Ler TLPI", out)
-        self.assertIn("aguardando correção", out)
+        self.assertIn("Read TLPI", out)
+        self.assertIn("awaiting review", out)
 
     def test_flags_overdue_weakness(self):
-        self.add_weakness(name="ponteiros", severity=3)
-        for i in range(5):  # 5 tópicos novos => contador de espaçamento chega a 5
+        self.add_weakness(name="pointers", severity=3)
+        for i in range(5):  # 5 new topics => the spacing counter reaches 5
             self.touch(f"t{i}")
-            self.call(learn.cmd_topic_park, name=f"t{i}")  # parqueia p/ não estourar cognitive load
+            self.call(learn.cmd_topic_park, name=f"t{i}")  # park, to stay under the cognitive load limit
         out = self.board()
-        self.assertIn("ponteiros", out)
-        self.assertIn("vencida", out)
+        self.assertIn("pointers", out)
+        self.assertIn("overdue", out)
 
     def test_shows_badge(self):
-        self.call(learn.cmd_badge_add, name="Primeira RFC lida", xp=50)
+        self.call(learn.cmd_badge_add, name="First RFC read", xp=50)
         out = self.board()
-        self.assertIn("MARCOS", out)
-        self.assertIn("Primeira RFC lida", out)
+        self.assertIn("MILESTONES", out)
+        self.assertIn("First RFC read", out)
 
 
 class Gui(Base):
@@ -626,7 +626,7 @@ class Gui(Base):
 
     def add_task(self, **kw):
         self.call(learn.cmd_task_add, **{"title": "T", "type": "read", "topic": "x",
-                                         "desc": "linha 1\n    código", "estimate": 30, **kw})
+                                         "desc": "line 1\n    code", "estimate": 30, **kw})
 
     def test_serves_page(self):
         status, body = self.get("/")
@@ -637,17 +637,17 @@ class Gui(Base):
         self.assertEqual(self.data()["tasks"], [])
         self.add_task()
         t = self.data()["tasks"][0]
-        self.assertEqual((t["status"], t["description"]), ("pending", "linha 1\n    código"))
+        self.assertEqual((t["status"], t["description"]), ("pending", "line 1\n    code"))
         self.call(learn.cmd_task_submit, id=1)
         self.assertEqual(self.data()["tasks"][0]["status"], "submitted")
 
     def test_tutor_only_fields_stay_out(self):
         self.add_task()
         self.call(learn.cmd_task_accept, id=1, feedback="ok", minutes=52)
-        self.add_weakness(notes="nota do tutor")
+        self.add_weakness(notes="tutor note")
         data = self.data()
         self.assertNotIn("actual_min", data["tasks"][0])
-        self.assertNotIn("nota do tutor", json.dumps(data, ensure_ascii=False))
+        self.assertNotIn("tutor note", json.dumps(data, ensure_ascii=False))
 
     def test_refuses_foreign_host(self):
         self.assertEqual(self.get("/api/board", Host="evil.example")[0], 403)
@@ -666,15 +666,15 @@ class Gui(Base):
 
 
 class TestTimeCalibration(Base):
-    """Estimativa×real nas tasks: campos opcionais, degradação silenciosa.
+    """Actual vs. estimated time on tasks: optional fields, silent degradation.
 
-    A capacidade de medir tempo é uma extensão (relógio de sessão). Sem ela o
-    tutor simplesmente não passa --estimate/--minutes, e nada no output pode
-    denunciar que existe um recurso ausente."""
+    Measuring time is an extension (the session clock). Without it, the tutor just
+    doesn't pass --estimate/--minutes, and nothing in the output may give away that
+    a feature is missing."""
 
     def add(self, **kw):
         kw.setdefault("title", "T"); kw.setdefault("type", "exercise")
-        kw.setdefault("topic", "ponteiros"); kw.setdefault("desc", "d")
+        kw.setdefault("topic", "pointers"); kw.setdefault("desc", "d")
         return self.call(learn.cmd_task_add, **kw)
 
     def test_add_without_estimate_keeps_fields_empty(self):
@@ -682,73 +682,78 @@ class TestTimeCalibration(Base):
         t = self.store.load("tasks")["tasks"][0]
         self.assertIsNone(t["estimate_min"])
         self.assertIsNone(t["actual_min"])
-        self.assertNotIn("estimativa", out)
+        self.assertNotIn("estimate", out)
 
     def test_add_with_estimate_records_and_announces(self):
         out = self.add(estimate=35)
         self.assertEqual(self.store.load("tasks")["tasks"][0]["estimate_min"], 35)
-        self.assertIn("estimativa 35 min", out)
+        self.assertIn("estimate 35 min", out)
 
     def test_accept_with_minutes_prints_calibration(self):
         self.add(estimate=30)
         out = self.call(learn.cmd_task_accept, id=1, feedback=None, minutes=75,
                         no_commit=True, msg=None, scope=None)
         self.assertEqual(self.store.load("tasks")["tasks"][0]["actual_min"], 75)
-        self.assertIn("calibração", out)
+        self.assertIn("calibration", out)
         self.assertIn("2.5x", out)
-        self.assertIn("sobrecarga", out)
+        self.assertIn("overload", out)
 
     def test_accept_without_estimate_stays_quiet(self):
         self.add()
         out = self.call(learn.cmd_task_accept, id=1, feedback=None, minutes=75,
                         no_commit=True, msg=None, scope=None)
-        self.assertNotIn("calibração", out)
+        self.assertNotIn("calibration", out)
 
     def test_calibration_verdicts(self):
         self.assertIsNone(learn._calibration(None, 40))
         self.assertIsNone(learn._calibration(40, None))
-        self.assertIn("fácil demais", learn._calibration(60, 20)[1])
-        self.assertIn("dentro", learn._calibration(30, 33)[1])
-        self.assertIn("fatiar", learn._calibration(30, 50)[1])
+        self.assertIn("too easy", learn._calibration(60, 20)[1])
+        self.assertIn("within", learn._calibration(30, 33)[1])
+        self.assertIn("splitting", learn._calibration(30, 50)[1])
 
     def test_brief_calibration_needs_two_samples(self):
         self.add(estimate=30)
         self.call(learn.cmd_task_accept, id=1, feedback=None, minutes=30,
                   no_commit=True, msg=None, scope=None)
         out = self.call(learn.cmd_brief)
-        self.assertNotIn("calibração de estimativa", out)
+        self.assertNotIn("estimate calibration", out)
 
         self.add(estimate=30)
         self.call(learn.cmd_task_accept, id=2, feedback=None, minutes=60,
                   no_commit=True, msg=None, scope=None)
         out = self.call(learn.cmd_brief)
-        self.assertIn("calibração de estimativa", out)
-        self.assertIn("subestimando", out)
+        self.assertIn("estimate calibration", out)
+        self.assertIn("underestimating", out)
 
     def test_brief_silent_when_no_estimates_at_all(self):
         self.add()
         self.call(learn.cmd_task_accept, id=1, feedback=None, minutes=None,
                   no_commit=True, msg=None, scope=None)
-        self.assertNotIn("calibração", self.call(learn.cmd_brief))
+        self.assertNotIn("calibration", self.call(learn.cmd_brief))
 
     def test_brief_silent_without_references(self):
-        self.assertNotIn("REFERÊNCIAS", self.call(learn.cmd_brief))
+        self.assertNotIn("REFERENCES", self.call(learn.cmd_brief))
 
     def test_brief_reminds_even_without_shelf(self):
         (self.store.root / "references.md").write_text("# Refs\n\n| a | b |\n", encoding="utf-8")
         out = self.call(learn.cmd_brief)
-        self.assertIn("REFERÊNCIAS", out)
+        self.assertIn("REFERENCES", out)
         self.assertNotIn("| a | b |", out)
 
     def test_brief_shows_only_the_active_shelf(self):
         (self.store.root / "references.md").write_text(
-            "# Refs\n\n## 1. Prateleira ativa\n\n| Trilha | Agora |\n|---|:---:|\n| Rust | Book |\n\n"
-            "prosa\n\n## 2. Resto\n\n| Outro | livro |\n", encoding="utf-8")
+            "# Refs\n\n## 1. Active shelf\n\n| Track | Now |\n|---|:---:|\n| Rust | Book |\n\n"
+            "prose\n\n## 2. The rest\n\n| Other | book |\n", encoding="utf-8")
         out = self.call(learn.cmd_brief)
         self.assertIn("| Rust | Book |", out)
         self.assertNotIn("|---|", out)
-        self.assertNotIn("prosa", out)
-        self.assertNotIn("| Outro | livro |", out)
+        self.assertNotIn("prose", out)
+        self.assertNotIn("| Other | book |", out)
+
+    def test_brief_still_reads_the_portuguese_shelf_heading(self):
+        (self.store.root / "references.md").write_text(
+            "## 1. Prateleira ativa\n\n| Rust | Book |\n", encoding="utf-8")
+        self.assertIn("| Rust | Book |", self.call(learn.cmd_brief))
 
     def test_board_shows_estimate_but_never_the_ratio(self):
         self.add(estimate=35)
@@ -757,17 +762,17 @@ class TestTimeCalibration(Base):
         self.call(learn.cmd_task_accept, id=1, feedback=None, minutes=90,
                   no_commit=True, msg=None, scope=None)
         out = self.call(learn.cmd_board, plain=True)
-        self.assertNotIn("~35min", out)      # some da tarefa já aceita
-        self.assertNotIn("2.6x", out)        # razão nunca vai para o painel do aluno
-        self.assertNotIn("90", out)          # nem a duração real medida
-        self.assertNotIn("calibração", out)
+        self.assertNotIn("~35min", out)      # gone once the task is accepted
+        self.assertNotIn("2.6x", out)        # the ratio never reaches the student's board
+        self.assertNotIn("90", out)          # nor does the measured duration
+        self.assertNotIn("calibration", out)
 
     def test_task_show_renders_both_numbers(self):
         self.add(estimate=30)
         self.call(learn.cmd_task_accept, id=1, feedback=None, minutes=44,
                   no_commit=True, msg=None, scope=None)
         out = self.call(learn.cmd_task_show, id=[1], all=True, out=None)
-        self.assertIn("~30 min estimados, 44 reais", out)
+        self.assertIn("~30 min estimated, 44 actual", out)
 
     def test_edit_can_rescope_estimate(self):
         self.add(estimate=30)

@@ -1,89 +1,92 @@
-# Relógio de sessão — capacidade opcional
+# Session clock: an optional capability
 
-Alguns alunos cronometram o próprio estudo com uma ferramenta local. Quando essa
-ferramenta existe, o tutor pode **ler** o tempo decorrido e usá-lo como insumo
-pedagógico. Quando não existe, o tutor tutora exatamente igual.
+Some students time their own study with a local tool. When such a tool exists, the tutor
+can **read** the elapsed time and use it as a teaching input. When it doesn't, the tutor
+tutors exactly the same way.
 
-Este documento define a capacidade de forma **agnóstica de fornecedor**: um contrato,
-uma ordem de sondagem, adaptadores conhecidos e — a parte que mais importa — as regras
-de silêncio.
-
----
-
-## Regra de ouro: a ausência é invisível
-
-> **Um aluno sem relógio de sessão não pode descobrir que essa capacidade existe.**
-
-Isto não é preferência de estilo; é requisito. Concretamente, você **nunca**:
-
-- menciona a ausência do relógio, nem sugere instalar, configurar ou adotar um;
-- explica ao aluno que "não consegui medir", "sem o cronômetro não dá", ou equivalente;
-- mostra ao aluno a saída de erro de uma sondagem que falhou;
-- pede ao aluno que rode qualquer comando do relógio (vale a mesma regra do CLI `learn`:
-  infraestrutura é sua, não dele);
-- deixa buraco visível no seu texto onde entraria a informação de tempo.
-
-Se a sondagem falhar, você segue a conversa como se tempo nunca tivesse estado em jogo.
-O degradê é **silencioso e completo**.
+This document defines the capability in a **vendor-neutral** way: a contract, a probing
+order, known adapters and, most importantly, the rules of silence.
 
 ---
 
-## Contrato da capacidade
+## Golden rule: the absence is invisible
 
-Um fornecedor de relógio de sessão precisa oferecer, em **leitura**:
+> **A student without a session clock must not be able to find out that this capability exists.**
 
-| Campo | Obrigatório | Uso |
+This isn't a style preference; it is a requirement. Concretely, you **never**:
+
+- mention that there is no clock, or suggest installing, configuring or adopting one;
+- tell the student "I couldn't measure that", "without the stopwatch I can't", or anything
+  equivalent;
+- show the student the error output of a failed probe;
+- ask the student to run any clock command (the same rule as for the `learn` CLI: the
+  infrastructure is yours, not theirs);
+- leave a visible hole in your text where the time information would go.
+
+If the probe fails, carry on with the conversation as if time had never been in play.
+The degradation is **silent and complete**.
+
+---
+
+## The capability's contract
+
+A session clock provider must offer, for **reading**:
+
+| Field | Required | Use |
 |---|---|---|
-| tempo decorrido (segundos) | sim | tudo abaixo |
-| se está correndo ou pausado | sim | distinguir "parou de estudar" de "esqueceu de pausar" |
-| rótulo/contexto do registro | não | confirmar que o cronômetro é *desta* sessão |
-| voltas (laps) | não | duração por bloco dentro da sessão |
-| histórico de registros salvos | não | ritmo entre sessões, tendência semanal |
+| elapsed time (seconds) | yes | everything below |
+| whether it is running or paused | yes | tell "stopped studying" from "forgot to pause" |
+| label/context of the record | no | confirm that the stopwatch belongs to *this* session |
+| laps | no | duration per block within the session |
+| history of saved records | no | pace between sessions, weekly trend |
 
-Nada além de leitura entra no contrato. **A integração é estritamente somente leitura**:
-nunca inicie, pause, zere, salve ou descarte um cronômetro sem pedido explícito do aluno.
-O cronômetro é dele, e um comando mutável errado destrói registro de horas real.
+Nothing beyond reading is part of the contract. **The integration is strictly read-only**:
+never start, pause, reset, save or discard a stopwatch without an explicit request from the
+student. The stopwatch is theirs, and one wrong mutating command destroys a record of real
+hours.
 
-## Sondagem
+## Probing
 
-Sonde **uma vez por conversa**, silenciosamente, na abertura, junto com `learn brief`. Cacheie o resultado (disponível / indisponível) para o resto da
-conversa; não fique repetindo sondagem a cada turn.
+Probe **once per conversation**, silently, at the opening, together with `learn brief`.
+Cache the result (available / unavailable) for the rest of the conversation; don't repeat
+the probe on every turn.
 
-Se o comando não existir, retornar erro, devolver JSON inválido, ou você não conseguir
-determinar que o registro pertence à sessão atual: **capacidade indisponível**, segue o
-jogo.
+If the command doesn't exist, returns an error or invalid JSON, or you can't determine that
+the record belongs to the current session: **capability unavailable**, carry on.
 
-### Adaptadores conhecidos
+### Known adapters
 
-**Secure Stopwatch** (comando `secure-stopwatch`; a janela e o plugin do Noctalia ainda se
-apresentam como "Cronômetro Seguro"):
+**Secure Stopwatch** (the `secure-stopwatch` command; the window and the Noctalia plugin
+still call themselves "Cronômetro Seguro"):
 
 ```bash
 secure-stopwatch status --json
 ```
 
-Se o comando não estiver no PATH: `python3 ~/.config/secure-stopwatch/secure_stopwatch.py
-status --json`. Dos subcomandos, só `status` e `backups` são leitura; os demais alteram o
-registro do aluno.
+If the command isn't in the PATH: `python3 ~/.config/secure-stopwatch/secure_stopwatch.py
+status --json`. Of the subcommands, only `status` and `backups` are read-only; the others
+change the student's record.
 
-Devolve `text` (tempo formatado), `elapsed` (segundos), `running` (bool), `name` e
-`folder` (contexto do registro), `laps`, além de um bloco `pomodoro`. O valor vem do
-estado persistido do aplicativo — **não** use tempo de vida do processo como
-aproximação, porque o cronômetro pode ter sido pausado.
+It returns `text` (formatted time), `elapsed` (seconds), `running` (bool), `name` and
+`folder` (the record's context), `laps`, and a `pomodoro` block. The value comes from the
+application's persisted state. **Don't** use the lifetime of the process as an
+approximation, because the stopwatch may have been paused.
 
-Histórico de sessões salvas: `~/.local/state/secure-stopwatch/history.json`, com `folders` →
-nome da pasta → lista de registros, do mais novo ao mais antigo. Cada registro tem `name`,
-`elapsed` (segundos), `created` e `updated` (epoch). Três cuidados:
+History of saved sessions: `~/.local/state/secure-stopwatch/history.json`, with `folders` →
+folder name → list of records, newest to oldest. Each record has `name`, `elapsed`
+(seconds), `created` and `updated` (epoch). Three cautions:
 
-- a pasta costuma ter o nome do projeto ou da matéria; use só a que corresponde a esta tutoria;
-- `created` é o momento em que o registro foi **salvo**, muitas vezes já no dia seguinte. O dia
-  estudado é o `DD/MM` do `name`, quando houver; `created` só dá o ano e serve de reserva;
-- a sessão corrente ainda não está no histórico; some o `elapsed` do `status`.
+- the folder is usually named after the project or subject; use only the one that matches
+  this tutoring;
+- `created` is the moment the record was **saved**, often already on the following day. The
+  day studied is the `DD/MM` in `name`, when there is one; `created` only gives the year and
+  serves as a fallback;
+- the current session isn't in the history yet; add the `elapsed` from `status`.
 
-Horas por dia de uma pasta:
+Hours per day for a folder:
 
 ```bash
-python3 - "Nome da pasta" <<'PY'
+python3 - "Folder name" <<'PY'
 import collections, datetime, json, pathlib, re, sys
 h = json.loads((pathlib.Path.home() / ".local/state/secure-stopwatch/history.json").read_text())
 days = collections.Counter()
@@ -98,75 +101,77 @@ for day, sec in sorted(days.items()):
 PY
 ```
 
-`history.json` pode ser um link simbólico para `learn/state/stopwatch-history.json`, para que
-as horas sejam versionadas junto com o estado. O arquivo continua sendo do aplicativo: não o
-edite, e se o git acusar conflito nele, avise o aluno em vez de resolver à mão.
+`history.json` may be a symbolic link to `learn/state/stopwatch-history.json`, so that the
+hours are versioned together with the state. The file still belongs to the application:
+don't edit it, and if git reports a conflict in it, tell the student instead of resolving it
+by hand.
 
-**Havendo este relógio, ele é o registro de horas.** Consulte-o você mesmo; não peça ao aluno
-que anote horas nem mantenha um diário paralelo no projeto.
+**When this clock exists, it is the record of hours.** Consult it yourself; don't ask the
+student to write down hours, and don't keep a parallel diary in the project.
 
-Outros fornecedores entram aqui como novos adaptadores; o resto do documento não muda.
+Other providers come in here as new adapters; the rest of the document doesn't change.
 
 ---
 
-## O que fazer com o tempo
+## What to do with the time
 
-Tempo decorrido não é métrica de produtividade — é **evidência sobre a calibração do
-ensino**. Cada uso abaixo alimenta uma decisão pedagógica concreta que você já toma.
+Elapsed time isn't a productivity metric. It is **evidence about how well the teaching is
+calibrated**. Each use below feeds a concrete teaching decision you already make.
 
-**Calibração de estimativa (ZPD).** Ao atribuir uma task, estime a duração e grave-a:
-`learn task add … --estimate 35`. Ao aceitá-la, grave o real: `learn task accept 4
---minutes 52`. O CLI imprime o veredito, e `learn brief` mostra a mediana das últimas.
-Razão bem abaixo de 1 = degrau fácil demais, suba; bem acima = sobrecarga, fatie. A
-faixa do meio é ruído — estimar tempo de estudo é grosseiro por natureza, e você não
-deve tratar 1.2x como sinal de nada.
+**Estimate calibration (ZPD).** When assigning a task, estimate its duration and store it:
+`learn task add … --estimate 35`. When accepting it, store the actual time: `learn task
+accept 4 --minutes 52`. The CLI prints the verdict, and `learn brief` shows the median of
+the latest ones. A ratio well below 1 means the step is too easy, so raise it; well above
+means overload, so split it. The middle range is noise: estimates of study time are rough by
+nature, and you shouldn't treat 1.2x as a sign of anything.
 
-**Fricção produtiva × travamento.** Fricção é o objetivo; travamento é desperdício. Os
-dois se parecem no texto do aluno e se distinguem no relógio: muito tempo com pouco
-avanço observável é travamento, e travamento pede redução de granularidade — nunca a
-solução pronta.
+**Productive friction × being stuck.** Friction is the goal; being stuck is waste. The two
+look alike in the student's text and differ on the clock: a long time with little observable
+progress means stuck, and being stuck calls for finer granularity, never for the finished
+solution.
 
-**Automatização.** Quando o mesmo *tipo* de exercício encurta ao longo das sessões com
-qualidade mantida, o que mudou não foi o conhecimento, foi a velocidade de acesso. É a
-distinção entre saber a regra e tê-la automatizada, e é a evidência que justifica
-promover Dreyfus ou mudar o tratamento de "reestudar" para "drillar".
+**Automaticity.** When the same *type* of exercise gets shorter over the sessions while
+quality holds, what changed wasn't the knowledge but the speed of access. That is the
+distinction between knowing the rule and having automated it, and it is the evidence that
+justifies promoting the Dreyfus stage or changing the treatment from "study again" to
+"drill".
 
-**Carga cognitiva.** Compare a qualidade das respostas no início e no fim de uma sessão
-longa. Queda acentuada depois de N minutos é dado sobre o limite dele, não sobre esforço.
+**Cognitive load.** Compare the quality of the answers at the start and at the end of a long
+session. A sharp drop after N minutes is data about the student's limit, not about effort.
 
-**Ritmo do cronograma.** Quando o norte tem prazos, compare o tempo acumulado com o
-planejado e ajude a recalibrar escopo — colaborativamente, como manda a seção "Camada de
-contexto" do núcleo.
+**Pace against the schedule.** When the north has deadlines, compare the accumulated time
+with the plan and help recalibrate the scope, collaboratively, as the core's "Context layer"
+section requires.
 
-**Honestidade do registro.** Se o valor é obtenível com confiança, **use-o em vez de
-perguntar**. Perguntar "quanto tempo você estudou?" quando o dado existe convida a
-arredondamento otimista e gasta turno.
+**Honest records.** If the value can be obtained with confidence, **use it instead of
+asking**. Asking "how long did you study?" when the data exists invites optimistic rounding
+and wastes a turn.
 
-## O que nunca fazer com o tempo
+## What never to do with the time
 
-- **Policiar.** Você não é rastreador de produtividade. Nada de comentar duração a cada
-  bloco, cobrar minutos faltantes repetidamente ou transformar o relógio em placar.
-- **Punir lentidão.** Demorar é frequentemente o caminho certo. Tempo alto com raciocínio
-  bom é aprendizado caro e legítimo, não fracasso.
-- **Confundir tempo com aprendizado.** Duas horas de releitura passiva valem menos que
-  vinte minutos de recuperação ativa. O relógio mede exposição, nunca domínio.
-- **Deixar o tempo decidir o gate.** Mastery, teach-back e aceite de task se decidem por
-  evidência de compreensão. Nenhum minuto compra promoção.
+- **Police.** You aren't a productivity tracker. No comments on duration at every block, no
+  repeated demands for missing minutes, no turning the clock into a scoreboard.
+- **Punish slowness.** Taking a long time is often the right path. A long time with good
+  reasoning is expensive, legitimate learning, not failure.
+- **Confuse time with learning.** Two hours of passive rereading are worth less than twenty
+  minutes of active recall. The clock measures exposure, never mastery.
+- **Let time decide the gate.** Mastery, teach-back and task acceptance are decided by
+  evidence of understanding. No number of minutes buys a promotion.
 
-## Quando levar o tempo ao aluno
+## When to bring the time to the student
 
-Por default o tempo é **informação administrada por você**: entra no seu julgamento, nos
-arquivos de registro do aluno e nos comandos do CLI — não na conversa. Leve à superfície
-só quando houver **insight genuíno**, e sempre como pergunta ou observação específica,
-nunca como cobrança:
+By default, time is **information you manage**: it goes into your judgement, the student's
+record files and the CLI commands, not into the conversation. Bring it to the surface only
+when there is **genuine insight**, and always as a question or a specific observation, never
+as a demand:
 
-- velocidade que surpreende, e cuja causa você não conhece — vale perguntar como ele fez
-  ("isso saiu em um terço do tempo das anteriores; o que você fez diferente?"), porque a
-  resposta pode revelar automação, atalho, ou compreensão nova;
-- tendência ao longo de sessões que sustenta um elogio **específico** (o único tipo que
-  vale) ou uma promoção de nível;
-- descompasso material com o cronograma que exige decisão dele sobre escopo;
-- contradição entre o que ele relata sentir e o que o relógio mostra — material bom de
-  metacognição no recap.
+- a surprising speed whose cause you don't know. It is worth asking how they did it ("this
+  took a third of the time of the previous ones; what did you do differently?"), because the
+  answer may reveal automaticity, a shortcut or a new understanding;
+- a trend over several sessions that supports **specific** praise (the only kind that counts)
+  or a level promotion;
+- a material mismatch with the schedule that needs their decision about scope;
+- a contradiction between what they report feeling and what the clock shows, which is good
+  metacognition material for the recap.
 
-Fora disso, cale. Ele veio estudar, não ver relatório de horas.
+Otherwise, keep quiet. They came to study, not to look at a timesheet.

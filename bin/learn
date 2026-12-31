@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""learn — gerência determinística do estado pedagógico da skill `learn`.
+"""learn — deterministic management of the `learn` skill's teaching state.
 
-Princípio: o LLM decide o evento pedagógico; este CLI o registra com validação.
-O tutor nunca edita o JSON na mão, nunca soma XP, nunca incrementa contador.
-Fonte da verdade: learn/state/*.json. Leitura humana: `learn brief` / `learn board` /
-`learn gui` / `learn task show` renderizam na hora. A única escrita de markdown é `task show --out`,
-explícita e descartável — carrega a data de geração e nunca é lida de volta pelo CLI.
+Principle: the LLM decides the teaching event; this CLI validates and records it.
+The tutor never edits the JSON by hand, never adds up XP, never bumps a counter.
+Source of truth: learn/state/*.json. For people, `learn brief` / `learn board` /
+`learn gui` / `learn task show` render it on demand. The only markdown ever written is
+`task show --out`: explicit, disposable, dated, and never read back by the CLI.
 """
 
 import argparse
@@ -20,9 +20,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 LEVEL_NAMES = {
-    1: "Novato", 2: "Iniciante", 3: "Iniciante Avançado", 4: "Aprendiz",
-    5: "Praticante", 6: "Competente", 7: "Proficiente",
-    8: "Especialista Júnior", 9: "Especialista", 10: "Mestre",
+    1: "Novice", 2: "Beginner", 3: "Advanced Beginner", 4: "Apprentice",
+    5: "Practitioner", 6: "Competent", 7: "Proficient",
+    8: "Junior Specialist", 9: "Specialist", 10: "Master",
 }
 XP = {
     "topic_touch": 10, "task_accept": 15, "teachback": 20,
@@ -35,7 +35,7 @@ RATINGS = ["red", "yellow", "green"]
 BLOOM = ["remember", "understand", "apply", "analyze", "evaluate", "create"]
 DREYFUS = ["novice", "advanced_beginner", "competent", "proficient", "expert"]
 
-# Sobrescrito por --date para replay de eventos históricos (ex.: migração).
+# Overridden by --date to replay past events (e.g. a migration).
 _TODAY_OVERRIDE = None
 
 FILES = {
@@ -52,7 +52,7 @@ def today():
 
 
 def die(msg):
-    print(f"erro: {msg}", file=sys.stderr)
+    print(f"error: {msg}", file=sys.stderr)
     sys.exit(1)
 
 
@@ -61,8 +61,8 @@ def ok(msg):
 
 
 def _deep_merge(base, incoming):
-    """Funde `incoming` em `base` recursivamente (dicts aninhados são fundidos,
-    não substituídos) — permite updates parciais do profile sem perder campos."""
+    """Merge `incoming` into `base` recursively (nested dicts are merged, not
+    replaced), so a partial profile update doesn't lose fields."""
     for k, v in incoming.items():
         if isinstance(v, dict) and isinstance(base.get(k), dict):
             _deep_merge(base[k], v)
@@ -76,8 +76,8 @@ class Store:
         self.root = Path(root)
         self.state = self.root / "state"
         self.no_commit = False        # --no-commit
-        self.msg_override = None       # -m/--msg (descrição do commit)
-        self.scope_override = None     # --scope (scope do commit)
+        self.msg_override = None       # -m/--msg (commit description)
+        self.scope_override = None     # --scope (commit scope)
 
     def _path(self, name):
         return self.state / f"{name}.json"
@@ -88,14 +88,14 @@ class Store:
     def load(self, name):
         p = self._path(name)
         if not p.exists():
-            die(f"estado não inicializado em {self.root} — rode `learn init`")
+            die(f"no state in {self.root} — run `learn init`")
         return json.loads(p.read_text(encoding="utf-8"))
 
     def save(self, name, data):
         p = self._path(name)
         tmp = p.with_suffix(".json.tmp")
         tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
-        os.replace(tmp, p)  # rename atômico no POSIX
+        os.replace(tmp, p)  # atomic rename on POSIX
 
     def append_session(self, line):
         with (self.state / "sessions.jsonl").open("a", encoding="utf-8") as f:
@@ -108,9 +108,10 @@ class Store:
         ok(f"  (+{amount} XP — {reason}; total: {prog['xp']['total']})")
 
     def commit(self, default_scope, default_desc, ctype="docs"):
-        """Auto-commit de marco: stage só `state/`, mensagem convencionada
-        `<tipo>(<scope>): <descrição>`. Silencioso e sem efeito se: --no-commit,
-        não for repo git, git ausente, ou nada staged. Nunca bloqueia o evento."""
+        """Auto-commit a milestone: commits only `state/`, with a conventional
+        `<type>(<scope>): <description>` message. Silently does nothing with
+        --no-commit, outside a git repo, without git, or when the state did not change.
+        Never blocks the event."""
         if self.no_commit:
             return
         scope = self.scope_override or default_scope
@@ -124,20 +125,20 @@ class Store:
                 return
             subprocess.run(["git", "-C", root, "add", "state"], capture_output=True)
             if subprocess.run(["git", "-C", root, "diff", "--cached", "--quiet", "--", "state"]).returncode == 0:
-                return  # nada mudou no estado
+                return  # the state didn't change
             msg = f"{ctype}({scope}): {desc}"
             r = subprocess.run(["git", "-C", root, "commit", "-m", msg, "--", "state"], capture_output=True)
             if r.returncode == 0:
                 ok(f"  [git] {msg}")
         except FileNotFoundError:
-            return  # git não instalado
+            return  # git isn't installed
 
 
-# ---------- estrutura / leitura ----------
+# ---------- setup / reading ----------
 
 def cmd_init(store, args):
     if store.exists():
-        ok(f"estado já existe em {store.root}")
+        ok(f"state already exists in {store.root}")
         return
     store.state.mkdir(parents=True)
     (store.root / "notes").mkdir(exist_ok=True)
@@ -147,7 +148,7 @@ def cmd_init(store, args):
     prof = store.load("profile")
     prof.setdefault("start_date", today())
     store.save("profile", prof)
-    ok(f"estado inicializado em {store.root}/state — preencha o profile via entrevista.")
+    ok(f"state initialised in {store.root}/state — fill in the profile through the interview.")
 
 
 def _active_topics(curr):
@@ -155,9 +156,10 @@ def _active_topics(curr):
 
 
 def _reading_shelf(root):
-    """Linhas de tabela da seção "Prateleira ativa" de references.md.
+    """Table rows of the "Active shelf" section of references.md.
 
-    None: o aluno não tem references.md. Lista vazia: tem, mas sem essa seção.
+    None: the student has no references.md. Empty list: it exists, without that section.
+    "Prateleira ativa" is the Portuguese heading used before the skill moved to English.
     """
     path = root / "references.md"
     if not path.is_file():
@@ -165,7 +167,7 @@ def _reading_shelf(root):
     rows, inside = [], False
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.startswith("## "):
-            inside = "prateleira ativa" in line.lower()
+            inside = any(h in line.lower() for h in ("active shelf", "prateleira ativa"))
         elif inside and line.startswith("|") and not set(line) <= set("|-: "):
             rows.append(line)
     return rows
@@ -177,30 +179,30 @@ def cmd_brief(store, args):
     tasks = store.load("tasks")
     prog = store.load("progress")
 
-    ok("== BRIEFING DE SESSÃO ==")
+    ok("== SESSION BRIEFING ==")
     submitted = [t for t in tasks["tasks"] if t["status"] == "submitted"]
     if submitted:
-        ok("\n[PRIORIDADE 1] tasks submetidas aguardando correção:")
+        ok("\n[PRIORITY 1] submitted tasks awaiting review:")
         for t in submitted:
-            ok(f"  #{t['id']} {t['title']} (tópico: {t.get('topic','?')})")
+            ok(f"  #{t['id']} {t['title']} (topic: {t.get('topic','?')})")
 
     due = [w for w in weak["weaknesses"]
            if w["status"] == "open" and w["concepts_since_last_touch"] >= 5]
     if due:
-        ok("\n[PRIORIDADE 2] weaknesses vencidas (espaçamento ≥5) — force revisita:")
+        ok("\n[PRIORITY 2] overdue weaknesses (spacing ≥5) — force a revisit:")
         for w in due:
-            ok(f"  #{w['id']} {w['name']} (contador: {w['concepts_since_last_touch']}, sev {w['severity']})")
+            ok(f"  #{w['id']} {w['name']} (counter: {w['concepts_since_last_touch']}, sev {w['severity']})")
 
     active = _active_topics(curr)
-    ok(f"\nativos ({len(active)}/{MAX_ACTIVE}): {', '.join(active) or '—'}")
+    ok(f"\nactive ({len(active)}/{MAX_ACTIVE}): {', '.join(active) or '—'}")
     open_w = [w for w in weak["weaknesses"] if w["status"] == "open"]
-    ok(f"weaknesses abertas: {len(open_w)} | XP total: {prog['xp']['total']}")
+    ok(f"open weaknesses: {len(open_w)} | total XP: {prog['xp']['total']}")
     if prog["levels"]:
-        ok("níveis: " + ", ".join(
+        ok("levels: " + ", ".join(
             f"{trk} {lv['n']} ({lv['name']})" for trk, lv in prog["levels"].items()))
-    # Calibração de estimativa: só aparece quando há histórico suficiente. Sem
-    # relógio de sessão (ou sem estimativas) o bloco simplesmente não existe —
-    # nada no briefing denuncia a ausência da capacidade.
+    # Estimate calibration: only shown when there is enough history. Without a
+    # session clock (or without estimates) this block simply doesn't exist, and
+    # nothing in the briefing gives away that the capability is missing.
     done = [t for t in tasks["tasks"]
             if t["status"] == "accepted" and t.get("estimate_min") and t.get("actual_min")]
     if len(done) >= 2:
@@ -209,23 +211,23 @@ def cmd_brief(store, args):
         med = ratios[len(ratios) // 2] if len(ratios) % 2 else (
             (ratios[len(ratios) // 2 - 1] + ratios[len(ratios) // 2]) / 2)
         if med < 0.85:
-            hint = "você vem superestimando — as tasks estão saindo mais rápido; suba o degrau"
+            hint = "you have been overestimating — tasks are finishing faster; raise the difficulty"
         elif med <= 1.3:
-            hint = "estimativas calibradas — mantenha o tamanho das tasks"
+            hint = "estimates are calibrated — keep the task size"
         else:
-            hint = "você vem subestimando — fatie as próximas em escopo menor"
-        ok(f"\ncalibração de estimativa ({len(recent)} últimas): mediana {med:.1f}x — {hint}")
+            hint = "you have been underestimating — split the next ones into smaller scopes"
+        ok(f"\nestimate calibration (last {len(recent)}): median {med:.1f}x — {hint}")
 
     shelf = _reading_shelf(store.root)
     if shelf is not None:
-        ok("\n[REFERÊNCIAS] references.md é o cânone deste aluno: toda explicação, task e "
-           "weakness sai com um ponteiro exato (arquivo + seção), conferido na fonte.")
+        ok("\n[REFERENCES] references.md is this student's canon: every explanation, task and "
+           "weakness carries an exact pointer (file + section), checked against the source.")
         for row in shelf:
             ok(f"  {row}")
 
     badges = prog.get("badges", [])
     if badges:
-        ok("\nmarcos (munição relacional — invoque quando rimar com o desafio de hoje):")
+        ok("\nmilestones (relational ammunition — bring one up when it rhymes with today's challenge):")
         for b in badges[-6:]:
             ok(f"  [{b['date']}] {b['name']}")
 
@@ -240,7 +242,7 @@ def cmd_show(store, args):
         ok(json.dumps(store.load(name), indent=2, ensure_ascii=False))
 
 
-# ---------- board (visão humana, legível — substitui ler JSON cru) ----------
+# ---------- board (readable view, instead of raw JSON) ----------
 
 _ANSI = {"b": "1", "dim": "2", "red": "31", "grn": "32", "ylw": "33",
          "cyn": "36", "gry": "90"}
@@ -249,7 +251,7 @@ TASK_GLYPH = {"pending": "○", "submitted": "▶", "accepted": "✓"}
 
 
 def _styler(enabled):
-    """Devolve uma função de estilização; no-op se cor desabilitada (não-tty/--plain)."""
+    """Return a styling function; a no-op when colour is off (not a tty, or --plain)."""
     def s(text, *styles):
         if not enabled or not styles:
             return text
@@ -259,14 +261,14 @@ def _styler(enabled):
 
 
 def _open_weaknesses(weak):
-    """Pontos fracos abertos, mais vencidos/severos primeiro."""
+    """Open weaknesses, most overdue and most severe first."""
     ws = [w for w in weak.get("weaknesses", []) if w["status"] == "open"]
     return sorted(ws, key=lambda w: (-w["concepts_since_last_touch"], -w["severity"]))
 
 
 def cmd_board(store, args):
-    """Painel legível do estado: cabeçalho (nível/XP), tópicos ativos, tarefas,
-    pontos fracos e marcos. Read-only; o aluno nunca precisa abrir os JSON."""
+    """Readable view of the state: header (level/XP), active topics, tasks,
+    weaknesses and milestones. Read-only; the student never has to open the JSON."""
     color = (not getattr(args, "plain", False)) and sys.stdout.isatty()
     s = _styler(color)
     prof = store.load("profile")
@@ -279,21 +281,21 @@ def cmd_board(store, args):
     handle = prof.get("handle") or "—"
     track = (prof.get("technical") or {}).get("primary_track") or "—"
 
-    # cabeçalho
+    # header
     levels = prog.get("levels", {})
     lvl_str = "  ".join(f"{trk} {lv['n']} ({lv['name']})" for trk, lv in levels.items()) \
-        or "sem nível avaliado"
+        or "no level assessed"
     xp = prog.get("xp", {}).get("total", 0)
-    ok(s(f"  LEARN · {root_name}", "b", "cyn") + s(f"   {handle} · trilha {track}", "dim"))
+    ok(s(f"  LEARN · {root_name}", "b", "cyn") + s(f"   {handle} · track {track}", "dim"))
     ok(s(f"  {lvl_str}   ·   {xp} XP", "gry"))
 
-    # tópicos
+    # topics
     topics = curr.get("topics", {})
     active = [(n, t) for n, t in topics.items() if t.get("lifecycle") == "active"]
     rest = [(n, t) for n, t in topics.items() if t.get("lifecycle") != "active"]
-    ok("\n" + s(f"  TÓPICOS ATIVOS ({len(active)}/{MAX_ACTIVE})", "b"))
+    ok("\n" + s(f"  ACTIVE TOPICS ({len(active)}/{MAX_ACTIVE})", "b"))
     if not active:
-        ok(s("    — nenhum", "dim"))
+        ok(s("    — none", "dim"))
     for n, t in active:
         g = TOPIC_GLYPH.get(t.get("status"), "○")
         rc = {"green": "grn", "yellow": "ylw", "red": "red"}.get(t.get("tutor_rating"), "dim")
@@ -302,46 +304,46 @@ def cmd_board(store, args):
     if rest:
         mast = sum(1 for _, t in rest if t.get("status") == "mastered")
         parked = sum(1 for _, t in rest if t.get("lifecycle") == "parked")
-        ok(s(f"    +{mast} dominado(s), {parked} parqueado(s) — `learn show curriculum` p/ tudo", "dim"))
+        ok(s(f"    +{mast} mastered, {parked} parked — `learn show curriculum` for everything", "dim"))
 
-    # tarefas
+    # tasks
     ts = tasks.get("tasks", [])
-    ok("\n" + s("  TAREFAS", "b"))
+    ok("\n" + s("  TASKS", "b"))
     if not ts:
-        ok(s("    — nenhuma", "dim"))
+        ok(s("    — none", "dim"))
     for t in ts:
         g = TASK_GLYPH.get(t["status"], "○")
         gc = {"pending": "ylw", "submitted": "cyn", "accepted": "grn"}.get(t["status"], "dim")
-        note = s("  ← aguardando correção", "cyn") if t["status"] == "submitted" else ""
-        # No painel do aluno entra a estimativa (ajuda a planejar o dia), nunca a
-        # razão estimativa×real: isso é insumo de calibração do tutor, não placar.
+        note = s("  ← awaiting review", "cyn") if t["status"] == "submitted" else ""
+        # The student sees the estimate (it helps plan the day), never the ratio of
+        # actual to estimate: that calibrates the tutor and isn't a scoreboard.
         est = t.get("estimate_min")
         etxt = s(f" ~{est}min", "dim") if est and t["status"] != "accepted" else ""
         ok(f"    {s(g, gc)} #{t['id']:<3} {t['title']:<32} "
            f"{s('('+t['type']+')', 'dim')}{etxt}{note}")
 
-    # pontos fracos
+    # weaknesses
     ws = _open_weaknesses(weak)
-    ok("\n" + s(f"  PONTOS FRACOS ({len(ws)} aberto(s))", "b"))
+    ok("\n" + s(f"  WEAKNESSES ({len(ws)} open)", "b"))
     if not ws:
-        ok(s("    — nenhum", "dim"))
+        ok(s("    — none", "dim"))
     for w in ws:
         c = w["concepts_since_last_touch"]
         due = c >= 5
-        ctr = f"{c} conceito(s) sem revisar" + (" ⚠ vencida" if due else "")
+        ctr = f"{c} concept(s) since last review" + (" ⚠ overdue" if due else "")
         ok(f"    {s('!' * w['severity'], 'red' if due else 'ylw')} "
            f"#{w['id']:<3} {w['name']:<30} {s(ctr, 'red' if due else 'dim')}")
 
-    # marcos
+    # milestones
     badges = prog.get("badges", [])
     if badges:
-        ok("\n" + s("  MARCOS", "b"))
+        ok("\n" + s("  MILESTONES", "b"))
         for b in badges[-5:]:
             ok(f"    {s('★', 'ylw')} {b['name']}  {s(b['date'], 'dim')}")
     ok("")
 
 
-# ---------- gui (o board no navegador, com o enunciado completo das tasks) ----------
+# ---------- gui (the board in the browser, with full task descriptions) ----------
 
 GUI_PAGE = Path(__file__).resolve().parent.parent / "web" / "board.html"
 
@@ -351,8 +353,8 @@ def _pick(d, *keys):
 
 
 def _board_data(store):
-    """O que a GUI mostra ao aluno. Lista explícita de campos: notas de weakness,
-    traps e duração real das tasks são insumo do tutor e não saem daqui."""
+    """What the GUI shows the student. The fields are listed explicitly: weakness
+    notes, traps and actual task durations are for the tutor and don't leave here."""
     prog = store.load("progress")
     root = store.root.resolve()
     return {
@@ -374,13 +376,13 @@ def _board_data(store):
 
 
 def _gui_server(store, port=0):
-    """Servidor somente leitura, preso ao loopback. O estado é privado: o Host é
-    conferido para que um site aberto no navegador não o leia via DNS rebinding."""
+    """Read-only server, bound to loopback. The state is private: the Host header is
+    checked so that a site open in the browser can't read it through DNS rebinding."""
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
             port = self.server.server_address[1]
             if self.headers.get("Host") not in (f"127.0.0.1:{port}", f"localhost:{port}"):
-                return self.reply(403, "text/plain", "host recusado")
+                return self.reply(403, "text/plain", "host refused")
             path = self.path.split("?", 1)[0]
             if path == "/":
                 return self.reply(200, "text/html", GUI_PAGE.read_text(encoding="utf-8"))
@@ -388,9 +390,9 @@ def _gui_server(store, port=0):
                 try:
                     body = json.dumps(_board_data(store), ensure_ascii=False)
                 except (SystemExit, OSError, ValueError, KeyError):  # SystemExit: die()
-                    return self.reply(503, "text/plain", "estado ilegível")
+                    return self.reply(503, "text/plain", "unreadable state")
                 return self.reply(200, "application/json", body)
-            self.reply(404, "text/plain", "não encontrado")
+            self.reply(404, "text/plain", "not found")
 
         def reply(self, code, ctype, text):
             body = text.encode("utf-8")
@@ -413,14 +415,14 @@ def _gui_server(store, port=0):
 
 
 def cmd_gui(store, args):
-    """Abre o painel do aluno no navegador e o serve até Ctrl+C. Read-only."""
-    _board_data(store)  # falha aqui, com mensagem, e não numa página vazia
+    """Open the student's board in the browser and serve it until Ctrl+C. Read-only."""
+    _board_data(store)  # fail here, with a message, instead of on an empty page
     try:
         server = _gui_server(store, args.port)
     except (OSError, OverflowError) as e:
-        die(f"não deu para abrir a porta {args.port}: {e}")
+        die(f"couldn't open port {args.port}: {e}")
     url = f"http://127.0.0.1:{server.server_address[1]}/"
-    print(f"Learn Board em {url} (Ctrl+C encerra)", flush=True)
+    print(f"Learn Board at {url} (Ctrl+C to stop)", flush=True)
     if not args.no_open:
         webbrowser.open(url)
     try:
@@ -436,18 +438,18 @@ def cmd_profile_set(store, args):
     try:
         incoming = json.loads(raw)
     except json.JSONDecodeError as e:
-        die(f"JSON inválido no stdin: {e}")
+        die(f"invalid JSON on stdin: {e}")
     if not isinstance(incoming, dict):
-        die("profile deve ser um objeto JSON (recebido: outro tipo).")
+        die("profile must be a JSON object.")
     prof = store.load("profile")
     _deep_merge(prof, incoming)
     prof.setdefault("start_date", today())
     store.save("profile", prof)
-    ok("profile atualizado.")
+    ok("profile updated.")
     store.commit("learn", "profile updated")
 
 
-# ---------- tópicos ----------
+# ---------- topics ----------
 
 def cmd_topic_touch(store, args):
     curr = store.load("curriculum")
@@ -455,12 +457,12 @@ def cmd_topic_touch(store, args):
     if name in curr["topics"]:
         curr["topics"][name]["last_touched"] = today()
         store.save("curriculum", curr)
-        ok(f"tópico '{name}' já existe — last_touched atualizado (revisita, sem XP novo).")
+        ok(f"topic '{name}' already exists — last_touched updated (a revisit, no new XP).")
         return
     active = _active_topics(curr)
     if len(active) >= MAX_ACTIVE:
-        die(f"cognitive load: já há {MAX_ACTIVE} tópicos ativos ({', '.join(active)}). "
-            f"Pare um com `learn topic park <nome>` antes de iniciar '{name}'.")
+        die(f"cognitive load: there are already {MAX_ACTIVE} active topics ({', '.join(active)}). "
+            f"Park one with `learn topic park <name>` before starting '{name}'.")
     curr["topics"][name] = {
         "status": "touched", "lifecycle": "active",
         "bloom": "remember", "dreyfus": "novice",
@@ -469,10 +471,10 @@ def cmd_topic_touch(store, args):
         "traps": [], "first_touched": today(), "last_touched": today(),
     }
     store.save("curriculum", curr)
-    ok(f"tópico '{name}' criado (track: {args.track}, ativo).")
-    store.award(XP["topic_touch"], f"tópico novo: {name}")
+    ok(f"topic '{name}' created (track: {args.track}, active).")
+    store.award(XP["topic_touch"], f"new topic: {name}")
 
-    # espaçamento: incrementa o contador de TODAS as weaknesses abertas
+    # spacing: bump the counter of EVERY open weakness
     weak = store.load("weaknesses")
     kin = set([name] + (args.depends or []) + (args.unlocks or []))
     bumped, due, related = 0, [], []
@@ -481,32 +483,32 @@ def cmd_topic_touch(store, args):
             continue
         w["concepts_since_last_touch"] += 1
         bumped += 1
-        # afinidade = relação ESTRUTURAL (related_to cruza o tópico, seus
-        # pré-requisitos ou o que ele desbloqueia). "Mesma trilha" não conta:
-        # para um aluno mono-trilha, spammaria toda weakness em todo touch.
+        # affinity = a STRUCTURAL relation (related_to overlaps the topic, its
+        # prerequisites or what it unlocks). "Same track" doesn't count: for a
+        # single-track student, it would raise every weakness on every touch.
         if set(w.get("related_to", [])) & kin:
             related.append(w)
         elif w["concepts_since_last_touch"] >= 5:
             due.append(w)
     store.save("weaknesses", weak)
     if bumped:
-        ok(f"  espaçamento: +1 em {bumped} weakness(es) aberta(s).")
+        ok(f"  spacing: +1 on {bumped} open weakness(es).")
     for w in related:
-        ok(f"  >> AFINIDADE com weakness #{w['id']} '{w['name']}' — faça surface antes de seguir.")
+        ok(f"  >> AFFINITY with weakness #{w['id']} '{w['name']}' — bring it up before moving on.")
     for w in due:
-        ok(f"  >> VENCIDA weakness #{w['id']} '{w['name']}' (≥5) — force revisita.")
+        ok(f"  >> OVERDUE weakness #{w['id']} '{w['name']}' (≥5) — force a revisit.")
 
 
 def _get_topic(store, name):
     curr = store.load("curriculum")
     if name not in curr["topics"]:
-        die(f"tópico '{name}' não existe.")
+        die(f"topic '{name}' doesn't exist.")
     return curr, curr["topics"][name]
 
 
 def cmd_topic_status(store, args):
     if args.value not in TOPIC_STATUS:
-        die(f"status inválido; use um de {TOPIC_STATUS}")
+        die(f"invalid status; use one of {TOPIC_STATUS}")
     curr, t = _get_topic(store, args.name)
     t["status"] = args.value
     t["last_touched"] = today()
@@ -516,7 +518,7 @@ def cmd_topic_status(store, args):
 
 def cmd_topic_rate(store, args):
     if args.value not in RATINGS:
-        die(f"rating inválido; use um de {RATINGS}")
+        die(f"invalid rating; use one of {RATINGS}")
     curr, t = _get_topic(store, args.name)
     t["tutor_rating"] = args.value
     store.save("curriculum", curr)
@@ -527,7 +529,7 @@ def cmd_topic_park(store, args):
     curr, t = _get_topic(store, args.name)
     t["lifecycle"] = "parked"
     store.save("curriculum", curr)
-    ok(f"'{args.name}' parqueado.")
+    ok(f"'{args.name}' parked.")
 
 
 def cmd_topic_activate(store, args):
@@ -535,11 +537,11 @@ def cmd_topic_activate(store, args):
     if t["lifecycle"] != "active":
         active = _active_topics(curr)
         if len(active) >= MAX_ACTIVE:
-            die(f"cognitive load: {MAX_ACTIVE} ativos ({', '.join(active)}). Parque um antes.")
+            die(f"cognitive load: {MAX_ACTIVE} active ({', '.join(active)}). Park one first.")
     t["lifecycle"] = "active"
     t["last_touched"] = today()
     store.save("curriculum", curr)
-    ok(f"'{args.name}' ativo.")
+    ok(f"'{args.name}' active.")
 
 
 def cmd_topic_teachback(store, args):
@@ -547,45 +549,45 @@ def cmd_topic_teachback(store, args):
     t["status"] = "teachback_ok"
     t["last_touched"] = today()
     store.save("curriculum", curr)
-    ok(f"'{args.name}' teach-back aceito.")
+    ok(f"'{args.name}' teach-back accepted.")
     store.award(XP["teachback"], f"teach-back: {args.name}")
 
 
 def cmd_topic_mastered(store, args):
     curr, t = _get_topic(store, args.name)
     if t["status"] == "mastered":
-        ok(f"'{args.name}' já está mastered — nada a fazer.")
+        ok(f"'{args.name}' is already mastered — nothing to do.")
         return
-    # gate: teach-back aceito + ao menos uma task aceita do tópico
+    # gate: teach-back accepted + at least one accepted task on the topic
     if t["status"] != "teachback_ok" and not args.force:
-        die(f"gate: '{args.name}' precisa de teach-back aceito antes de mastered "
-            f"(status atual: {t['status']}). Use --force só se souber o que faz.")
+        die(f"gate: '{args.name}' needs an accepted teach-back before mastered "
+            f"(current status: {t['status']}). Use --force only if you know what you're doing.")
     tasks = store.load("tasks")
     accepted = [x for x in tasks["tasks"]
                 if x.get("topic") == args.name and x["status"] == "accepted"]
     if not accepted and not args.force:
-        die(f"gate: '{args.name}' precisa de ≥1 task aceita do tópico antes de mastered.")
+        die(f"gate: '{args.name}' needs at least 1 accepted task on the topic before mastered.")
     t["status"] = "mastered"
     t["lifecycle"] = "mastered"
     t["last_touched"] = today()
     store.save("curriculum", curr)
     ok(f"'{args.name}' -> MASTERED.")
     store.award(XP["mastered"], f"mastered: {args.name}")
-    ok(f"  >> reavalie o nível da trilha '{t['track']}' com `learn level set ... --because`")
+    ok(f"  >> reassess the level of track '{t['track']}' with `learn level set ... --because`")
     store.commit(args.name, "topic mastered")
 
 
 def cmd_build_done(store, args):
     _get_topic(store, args.name)
-    ok(f"implementação from-scratch de '{args.name}' concluída.")
+    ok(f"from-scratch implementation of '{args.name}' done.")
     store.award(XP["build_done"], f"from-scratch: {args.name}")
-    ok("  >> quase sempre dispara badge — considere `learn badge add`.")
+    ok("  >> this almost always deserves a badge — consider `learn badge add`.")
     store.commit(args.name, "from-scratch implementation done")
 
 
 def cmd_topic_bloom(store, args):
     if args.level not in BLOOM:
-        die(f"bloom inválido; use um de {BLOOM}")
+        die(f"invalid bloom level; use one of {BLOOM}")
     curr, t = _get_topic(store, args.name)
     t["bloom"] = args.level
     store.save("curriculum", curr)
@@ -594,7 +596,7 @@ def cmd_topic_bloom(store, args):
 
 def cmd_topic_dreyfus(store, args):
     if args.stage not in DREYFUS:
-        die(f"dreyfus inválido; use um de {DREYFUS}")
+        die(f"invalid dreyfus stage; use one of {DREYFUS}")
     curr, t = _get_topic(store, args.name)
     t["dreyfus"] = args.stage
     store.save("curriculum", curr)
@@ -605,7 +607,7 @@ def cmd_topic_trap(store, args):
     curr, t = _get_topic(store, args.name)
     t.setdefault("traps", []).append(args.text)
     store.save("curriculum", curr)
-    ok(f"'{args.name}' trap adicionada ({len(t['traps'])} no total).")
+    ok(f"'{args.name}' trap added ({len(t['traps'])} in total).")
 
 
 # ---------- weaknesses ----------
@@ -622,7 +624,7 @@ def cmd_weakness_add(store, args):
     })
     weak["next_id"] = wid + 1
     store.save("weaknesses", weak)
-    ok(f"weakness #{wid} '{args.name}' registrada (sev {args.severity}).")
+    ok(f"weakness #{wid} '{args.name}' recorded (sev {args.severity}).")
     scope = (args.related or [None])[0] or args.track or "learn"
     store.commit(scope, f"weakness #{wid} opened")
 
@@ -631,7 +633,7 @@ def _get_weakness(weak, wid):
     for w in weak["weaknesses"]:
         if w["id"] == wid:
             return w
-    die(f"weakness #{wid} não existe.")
+    die(f"weakness #{wid} doesn't exist.")
 
 
 def cmd_weakness_resolve(store, args):
@@ -640,8 +642,8 @@ def cmd_weakness_resolve(store, args):
     w["status"] = "resolved"
     w["last_revisited"] = today()
     store.save("weaknesses", weak)
-    ok(f"weakness #{args.id} '{w['name']}' resolvida.")
-    store.award(XP["weakness_resolve"], f"weakness resolvida: {w['name']}")
+    ok(f"weakness #{args.id} '{w['name']}' resolved.")
+    store.award(XP["weakness_resolve"], f"weakness resolved: {w['name']}")
     scope = (w.get("related_to") or [None])[0] or w.get("track") or "learn"
     store.commit(scope, f"weakness #{args.id} resolved")
 
@@ -652,7 +654,7 @@ def cmd_weakness_touch(store, args):
     w["concepts_since_last_touch"] = 0
     w["last_revisited"] = today()
     store.save("weaknesses", weak)
-    ok(f"weakness #{args.id} revisitada (contador zerado, ainda aberta).")
+    ok(f"weakness #{args.id} revisited (counter reset, still open).")
 
 
 # ---------- tasks ----------
@@ -664,37 +666,37 @@ def cmd_task_add(store, args):
         "id": tid, "title": args.title, "type": args.type,
         "topic": args.topic, "assigned": today(), "status": "pending",
         "description": args.desc or "", "feedback": "",
-        # Campos de calibração — opcionais e ausentes por default. Só existem
-        # quando o tutor tem uma estimativa e (depois) uma medida real. Tasks
-        # antigas não os têm; todo leitor usa .get().
+        # Calibration fields: optional and empty by default. They are only set when
+        # the tutor has an estimate and, later, a real measurement. Older tasks
+        # don't have them, so every reader uses .get().
         "estimate_min": getattr(args, "estimate", None), "actual_min": None,
     })
     tasks["next_id"] = tid + 1
     store.save("tasks", tasks)
     _est = getattr(args, "estimate", None)
-    est = f", estimativa {_est} min" if _est else ""
-    ok(f"task #{tid} '{args.title}' atribuída ({args.type}, pendente{est}).")
+    est = f", estimate {_est} min" if _est else ""
+    ok(f"task #{tid} '{args.title}' assigned ({args.type}, pending{est}).")
 
 
 def _calibration(est, act):
-    """Veredito de calibração estimativa×real, ou None se faltar um dos dois.
+    """Calibration verdict of actual vs. estimated time, or None if either is missing.
 
-    A razão real/estimado é o sinal de ZPD: muito abaixo de 1 sugere degrau
-    fácil demais (subir), muito acima sugere sobrecarga (fatiar). A faixa do
-    meio é ruído — estimar tempo de estudo é grosseiro por natureza."""
+    The actual/estimated ratio is the ZPD signal: far below 1 suggests a step that
+    is too easy (raise it), far above suggests overload (split it). The middle
+    range is noise, because estimates of study time are rough by nature."""
     if not est or not act:
         return None
     r = act / est
     if r < 0.6:
-        verdict = "muito abaixo — degrau provavelmente fácil demais, suba o próximo"
+        verdict = "far below — probably too easy, raise the next one"
     elif r < 0.85:
-        verdict = "abaixo da estimativa"
+        verdict = "below the estimate"
     elif r <= 1.3:
-        verdict = "dentro da estimativa"
+        verdict = "within the estimate"
     elif r <= 2.0:
-        verdict = "acima — considere fatiar tasks desse tamanho"
+        verdict = "above — consider splitting tasks of this size"
     else:
-        verdict = "muito acima — sobrecarga provável, reduza o escopo do próximo"
+        verdict = "far above — probably overload, reduce the next one's scope"
     return r, verdict
 
 
@@ -702,7 +704,7 @@ def _get_task(tasks, tid):
     for t in tasks["tasks"]:
         if t["id"] == tid:
             return t
-    die(f"task #{tid} não existe.")
+    die(f"task #{tid} doesn't exist.")
 
 
 def cmd_task_submit(store, args):
@@ -710,7 +712,7 @@ def cmd_task_submit(store, args):
     t = _get_task(tasks, args.id)
     t["status"] = "submitted"
     store.save("tasks", tasks)
-    ok(f"task #{args.id} submetida — corrija nesta conversa (feedback imediato).")
+    ok(f"task #{args.id} submitted — review it in this conversation (immediate feedback).")
 
 
 def cmd_task_accept(store, args):
@@ -723,29 +725,29 @@ def cmd_task_accept(store, args):
     if _min is not None:
         t["actual_min"] = _min
     store.save("tasks", tasks)
-    ok(f"task #{args.id} '{t['title']}' aceita.")
+    ok(f"task #{args.id} '{t['title']}' accepted.")
     cal = _calibration(t.get("estimate_min"), t.get("actual_min"))
     if cal:
         r, verdict = cal
-        ok(f"  calibração: {t['actual_min']} min reais vs {t['estimate_min']} "
-           f"estimados ({r:.1f}x) — {verdict}.")
-    store.award(XP["task_accept"], f"task aceita: {t['title']}")
+        ok(f"  calibration: {t['actual_min']} min actual vs {t['estimate_min']} "
+           f"estimated ({r:.1f}x) — {verdict}.")
+    store.award(XP["task_accept"], f"task accepted: {t['title']}")
     store.commit(t.get("topic") or "learn", f"task #{args.id} accepted")
 
 
 def cmd_task_reject(store, args):
     tasks = store.load("tasks")
     t = _get_task(tasks, args.id)
-    t["status"] = "pending"  # doutrina: rejeitada volta para pending com feedback
+    t["status"] = "pending"  # by design, a rejected task goes back to pending with feedback
     t["feedback"] = args.feedback
     store.save("tasks", tasks)
-    ok(f"task #{args.id} rejeitada — feedback gravado, volta para pendente.")
+    ok(f"task #{args.id} rejected — feedback saved, back to pending.")
     store.commit(t.get("topic") or "learn", f"task #{args.id} rejected")
 
 
 def cmd_task_edit(store, args):
-    # Reescopo de uma task: edita só metadados (título/tipo/tópico/descrição).
-    # Nunca toca status/feedback/assigned/id — sem XP, sem mudança de lifecycle.
+    # Rescope a task: edits only metadata (title/type/topic/description/estimate).
+    # Never touches status/feedback/assigned/id: no XP, no lifecycle change.
     tasks = store.load("tasks")
     t = _get_task(tasks, args.id)
     changed = []
@@ -760,17 +762,17 @@ def cmd_task_edit(store, args):
     if args.desc is not None:
         t["description"] = args.desc; changed.append("description")
     if not changed:
-        die("task edit: forneça ao menos um campo "
+        die("task edit: give at least one field "
             "(--title/--type/--topic/--desc/--estimate).")
     store.save("tasks", tasks)
-    ok(f"task #{args.id} '{t['title']}' editada ({', '.join(changed)}).")
+    ok(f"task #{args.id} '{t['title']}' edited ({', '.join(changed)}).")
 
 
 def _md_wrap(text, width=88):
-    """Quebra prosa longa em linhas de ~width colunas, preservando parágrafos.
+    """Wrap long prose at about `width` columns, keeping paragraphs.
 
-    Markdown funde linhas consecutivas num mesmo parágrafo, então o texto lê bem
-    tanto cru (num editor sem soft-wrap) quanto renderizado no preview."""
+    Markdown joins consecutive lines into one paragraph, so the text reads well
+    both raw (in an editor without soft wrap) and rendered in a preview."""
     out = []
     for para in (text or "").split("\n"):
         para = para.strip()
@@ -782,10 +784,10 @@ def _md_wrap(text, width=88):
 
 
 def _task_time_suffix(t):
-    """Sufixo ' · ~30 min' / ' · ~30 min estimados, 52 reais'. Vazio se não houver."""
+    """The ' · ~30 min' / ' · ~30 min estimated, 52 actual' suffix. Empty if neither is set."""
     est, act = t.get("estimate_min"), t.get("actual_min")
     if est and act:
-        return f" · ~{est} min estimados, {act} reais"
+        return f" · ~{est} min estimated, {act} actual"
     if est:
         return f" · ~{est} min"
     if act:
@@ -794,42 +796,42 @@ def _task_time_suffix(t):
 
 
 def cmd_task_show(store, args):
-    """Renderiza tarefas como markdown legível — stdout por default, arquivo com --out.
+    """Render tasks as readable markdown: to stdout by default, to a file with --out.
 
-    Existe porque a descrição de uma task é longa demais para o `board` (que só
-    mostra o título) e ler o JSON cru no editor é hostil: uma linha só, sem quebra.
-    Sem argumentos mostra as tarefas em aberto (pendentes + submetidas)."""
+    A task description is too long for `board`, which only shows the title, and raw
+    JSON puts it all on one unwrapped line. Without arguments, shows the open tasks
+    (pending and submitted)."""
     tasks = store.load("tasks").get("tasks", [])
     if args.id:
         wanted = set(args.id)
         sel = [t for t in tasks if t["id"] in wanted]
         missing = wanted - {t["id"] for t in sel}
         if missing:
-            die(f"task inexistente: {', '.join(str(i) for i in sorted(missing))}")
+            die(f"no such task: {', '.join(str(i) for i in sorted(missing))}")
     elif args.all:
         sel = tasks
     else:
         sel = [t for t in tasks if t["status"] != "accepted"]
 
     lines = [
-        f"# Tarefas · {store.root.name}",
+        f"# Tasks · {store.root.name}",
         "",
-        f"*Gerado por `learn task show` em {today()}. Cópia descartável — "
-        f"regenere em vez de editar, o estado real vive em `state/tasks.json`.*",
+        f"*Generated by `learn task show` on {today()}. Disposable copy: regenerate it "
+        f"instead of editing it. The real state lives in `state/tasks.json`.*",
         "",
     ]
     if not sel:
-        lines += ["Nenhuma tarefa em aberto.", ""]
+        lines += ["No open tasks.", ""]
     for t in sel:
         lines += [
             f"## {TASK_GLYPH.get(t['status'], '○')} #{t['id']} — {t['title']}",
             "",
-            f"`{t['status']}` · tipo **{t['type']}** · tópico **{t['topic']}** "
-            f"· atribuída em {t['assigned']}" + _task_time_suffix(t),
+            f"`{t['status']}` · type **{t['type']}** · topic **{t['topic']}** "
+            f"· assigned on {t['assigned']}" + _task_time_suffix(t),
             "",
-            "### Descrição",
+            "### Description",
             "",
-            _md_wrap(t.get("description")) or "*(vazia)*",
+            _md_wrap(t.get("description")) or "*(empty)*",
             "",
         ]
         if t.get("feedback"):
@@ -841,24 +843,24 @@ def cmd_task_show(store, args):
         if p.parent != Path(""):
             p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(text, encoding="utf-8")
-        ok(f"{len(sel)} tarefa(s) escrita(s) em {p}")
+        ok(f"{len(sel)} task(s) written to {p}")
     else:
         sys.stdout.write(text)
 
 
-# ---------- progresso ----------
+# ---------- progress ----------
 
 def cmd_level_set(store, args):
     if args.n not in LEVEL_NAMES:
-        die("nível deve ser 1..10")
+        die("level must be 1..10")
     prog = store.load("progress")
     prog["levels"][args.track] = {
         "n": args.n, "name": LEVEL_NAMES[args.n],
         "because": args.because, "updated": today(),
     }
     store.save("progress", prog)
-    ok(f"nível de '{args.track}' -> {args.n} ({LEVEL_NAMES[args.n]}).")
-    ok(f"  evidência: {args.because}")
+    ok(f"level of '{args.track}' -> {args.n} ({LEVEL_NAMES[args.n]}).")
+    ok(f"  evidence: {args.because}")
     store.commit("learn", f"level {args.track} -> {args.n}")
 
 
@@ -867,7 +869,7 @@ def cmd_badge_add(store, args):
     prog["badges"].append({"date": today(), "name": args.name, "xp": args.xp})
     prog["xp"]["total"] += args.xp
     store.save("progress", prog)
-    ok(f"badge concedida: '{args.name}' (+{args.xp} XP; total: {prog['xp']['total']}).")
+    ok(f"badge awarded: '{args.name}' (+{args.xp} XP; total: {prog['xp']['total']}).")
     store.commit("learn", f"badge: {args.name}")
 
 
@@ -876,39 +878,39 @@ def cmd_recap(store, args):
         "date": today(), "clear": args.clear,
         "foggy": args.foggy, "surprise": args.surprise,
     })
-    ok("recap registrado em sessions.jsonl.")
+    ok("recap saved to sessions.jsonl.")
 
 
 # ---------- wiring ----------
 
 def _add_commit_args(p):
-    """Args de commit para verbos de marco: descrição e scope opcionais."""
-    p.add_argument("-m", "--msg", help="descrição do commit (senão usa template)")
-    p.add_argument("--scope", help="scope do commit (senão inferido)")
+    """Commit args for milestone verbs: optional description and scope."""
+    p.add_argument("-m", "--msg", help="commit description (default: a template)")
+    p.add_argument("--scope", help="commit scope (default: inferred)")
 
 
 def build_parser():
     p = argparse.ArgumentParser(prog="learn")
-    p.add_argument("--root", help="diretório base do estado (default: ./learn)")
-    p.add_argument("--date", help="YYYY-MM-DD; sobrescreve a data dos timestamps (replay histórico)")
-    p.add_argument("--no-commit", action="store_true", help="não fazer auto-commit git")
+    p.add_argument("--root", help="base directory of the state (default: ./learn)")
+    p.add_argument("--date", help="YYYY-MM-DD; overrides the timestamps' date (to replay past events)")
+    p.add_argument("--no-commit", action="store_true", help="don't auto-commit to git")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("init").set_defaults(fn=cmd_init)
     sub.add_parser("brief").set_defaults(fn=cmd_brief)
     a = sub.add_parser("board")
-    a.add_argument("--plain", action="store_true", help="sem cor/ANSI")
+    a.add_argument("--plain", action="store_true", help="no colour/ANSI")
     a.set_defaults(fn=cmd_board)
-    a = sub.add_parser("gui", help="painel do aluno no navegador (somente leitura)")
-    a.add_argument("--port", type=int, default=0, help="porta local (default: uma livre)")
-    a.add_argument("--no-open", action="store_true", help="só imprime a URL")
+    a = sub.add_parser("gui", help="the student's board in the browser (read-only)")
+    a.add_argument("--port", type=int, default=0, help="local port (default: any free one)")
+    a.add_argument("--no-open", action="store_true", help="only print the URL")
     a.set_defaults(fn=cmd_gui)
     sp = sub.add_parser("show")
     sp.add_argument("section", nargs="?", default="all",
                     choices=["all", "profile", "curriculum", "weaknesses", "tasks", "progress"])
     sp.set_defaults(fn=cmd_show)
 
-    # profile (escrita via JSON no stdin — ex.: `echo '{...}' | learn profile set`)
+    # profile (written from JSON on stdin, e.g. `echo '{...}' | learn profile set`)
     a = sub.add_parser("profile").add_subparsers(dest="action", required=True).add_parser("set")
     a.set_defaults(fn=cmd_profile_set); _add_commit_args(a)
 
@@ -955,13 +957,13 @@ def build_parser():
     a.add_argument("--type", required=True, choices=["exercise", "read", "build"])
     a.add_argument("--topic", required=True); a.add_argument("--desc")
     a.add_argument("--estimate", type=int, metavar="MIN",
-                   help="estimativa de duração em minutos (opcional)")
+                   help="estimated duration in minutes (optional)")
     a.set_defaults(fn=cmd_task_add)
     a = pk.add_parser("submit"); a.add_argument("id", type=int); a.set_defaults(fn=cmd_task_submit)
     a = pk.add_parser("accept"); a.add_argument("id", type=int)
     a.add_argument("--feedback")
     a.add_argument("--minutes", type=int, metavar="MIN",
-                   help="duração real em minutos (opcional; medida, não perguntada)")
+                   help="actual duration in minutes (optional; measured, not asked)")
     a.set_defaults(fn=cmd_task_accept); _add_commit_args(a)
     a = pk.add_parser("reject"); a.add_argument("id", type=int)
     a.add_argument("--feedback", required=True); a.set_defaults(fn=cmd_task_reject); _add_commit_args(a)
@@ -970,16 +972,16 @@ def build_parser():
     a.add_argument("--topic"); a.add_argument("--desc")
     a.add_argument("--estimate", type=int, metavar="MIN")
     a.set_defaults(fn=cmd_task_edit)
-    a = pk.add_parser("show", help="renderiza tarefas como markdown legível")
-    a.add_argument("id", type=int, nargs="*", help="ids (default: as em aberto)")
-    a.add_argument("--all", action="store_true", help="inclui as já aceitas")
-    a.add_argument("--out", help="escreve num arquivo em vez de stdout")
+    a = pk.add_parser("show", help="render tasks as readable markdown")
+    a.add_argument("id", type=int, nargs="*", help="ids (default: the open ones)")
+    a.add_argument("--all", action="store_true", help="include accepted ones")
+    a.add_argument("--out", help="write to a file instead of stdout")
     a.set_defaults(fn=cmd_task_show)
 
     # level / badge / recap
     a = sub.add_parser("level").add_subparsers(dest="action", required=True).add_parser("set")
     a.add_argument("track"); a.add_argument("n", type=int)
-    a.add_argument("--because", required=True, help="evidência — obrigatória; nível não é número")
+    a.add_argument("--because", required=True, help="evidence, required: a level isn't just a number")
     a.set_defaults(fn=cmd_level_set); _add_commit_args(a)
     a = sub.add_parser("badge").add_subparsers(dest="action", required=True).add_parser("add")
     a.add_argument("--name", required=True); a.add_argument("--xp", type=int, required=True)
@@ -998,7 +1000,7 @@ def main():
         try:
             date.fromisoformat(args.date)
         except ValueError:
-            die("--date deve ser YYYY-MM-DD")
+            die("--date must be YYYY-MM-DD")
         _TODAY_OVERRIDE = args.date
     store = Store(Path(args.root) if args.root else Path("learn"))
     store.no_commit = getattr(args, "no_commit", False)

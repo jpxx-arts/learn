@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -86,7 +86,7 @@ main h3 { font-size: 17px; margin: 32px 0 8px; }
 
 .entry { display: grid; grid-template-columns: 30px 1fr; gap: 0 8px; padding: 9px 0; border-top: 1px solid var(--line); }
 .entry > div { overflow-wrap: anywhere; min-width: 0; }
-/* ○ ◔ ◑ ● do board do CLI, desenhados: na maioria das fontes eles saem com tamanhos diferentes. */
+/* The CLI board's ○ ◔ ◑ ●, drawn: most fonts render them at different sizes. */
 .dial {
   width: 15px; height: 15px; margin-top: 4px; border: 2px solid; border-radius: 50%;
   background: conic-gradient(currentColor var(--fill), transparent 0);
@@ -110,14 +110,14 @@ main h3 { font-size: 17px; margin: 32px 0 8px; }
   <p id="who"></p>
   <p id="xp"></p>
 </header>
-<p id="offline" role="status" hidden>Sem resposta do Learn Board. O que está na tela pode estar desatualizado.</p>
+<p id="offline" role="status" hidden>Learn Board isn't responding. What you see may be out of date.</p>
 <div class="layout">
-  <nav id="side" aria-label="Tarefas">
-    <input id="search" type="search" placeholder="Buscar nas tarefas" aria-label="Buscar nas tarefas">
+  <nav id="side" aria-label="Tasks">
+    <input id="search" type="search" placeholder="Search tasks" aria-label="Search tasks">
     <div id="list"></div>
   </nav>
   <main id="main" tabindex="-1">
-    <a id="back" href="#">Todas as tarefas</a>
+    <a id="back" href="#">All tasks</a>
     <div id="detail"></div>
   </main>
 </div>
@@ -125,18 +125,18 @@ main h3 { font-size: 17px; margin: 32px 0 8px; }
 "use strict";
 const $ = id => document.getElementById(id);
 const TASK = {
-  submitted: { glyph: "▶", label: "aguardando correção", group: "Aguardando correção" },
-  pending: { glyph: "○", label: "a fazer", group: "A fazer" },
-  accepted: { glyph: "✓", label: "concluída", group: "Concluídas" },
+  submitted: { glyph: "▶", label: "awaiting review", group: "Awaiting review" },
+  pending: { glyph: "○", label: "to do", group: "To do" },
+  accepted: { glyph: "✓", label: "done", group: "Done" },
 };
-const TYPE = { read: "leitura", exercise: "exercício", build: "construção" };
+const TYPE = { read: "reading", exercise: "exercise", build: "build" };
 const TOPIC = {
-  touched: ["0%", "visto"], practiced: ["25%", "praticado"],
-  teachback_ok: ["50%", "explicado de volta"], mastered: ["100%", "dominado"],
+  touched: ["0%", "seen"], practiced: ["25%", "practised"],
+  teachback_ok: ["50%", "taught back"], mastered: ["100%", "mastered"],
 };
 let board = null, raw = "", doneOpen = false, moreOpen = false;
 
-// Todo texto do estado entra como nó de texto; nada aqui passa por innerHTML.
+// All text from the state goes in as text nodes; nothing here uses innerHTML.
 function el(tag, props, ...kids) {
   const node = document.createElement(tag);
   for (const [k, v] of Object.entries(props || {})) {
@@ -146,7 +146,7 @@ function el(tag, props, ...kids) {
   return node;
 }
 const glyph = (text, cls) => el("span", { className: cls || "", "aria-hidden": "true" }, text);
-const day = iso => (iso || "").split("-").reverse().join("/");
+const day = iso => iso || "";
 function duration(min) {
   const h = Math.floor(min / 60), m = min % 60;
   return "~" + [h && h + " h", m && m + " min"].filter(Boolean).join(" ");
@@ -154,7 +154,7 @@ function duration(min) {
 const selectedId = () => Number((location.hash.match(/^#task-(\d+)$/) || [])[1]) || null;
 const needsRework = t => t.status === "pending" && t.feedback;
 
-/* ---------- enunciado: texto puro com convenções leves ---------- */
+/* ---------- task text: plain text with light conventions ---------- */
 
 function inline(text) {
   const out = [], re = /(https?:\/\/[^\s<>"')\]]+)|`([^`\n]+)`|\btasks?\s+#(\d+)/gi;
@@ -177,7 +177,7 @@ function inline(text) {
   return out;
 }
 
-// "POR QUE ESTA TASK EXISTE. Ao…" -> o trecho inicial em maiúsculas vira destaque.
+// "WHY THIS TASK EXISTS. When…" -> the leading capitals are emphasised.
 function leadOf(line) {
   const words = line.split(" ");
   let n = 0;
@@ -185,7 +185,7 @@ function leadOf(line) {
     if (/[.:]$/.test(words[n++])) break;
   }
   const lead = words.slice(0, n).join(" ");
-  // Siglas soltas no começo da frase ("MMIO é…", "VA: …") não contam.
+  // Lone acronyms at the start of a sentence ("MMIO is…", "VA: …") don't count.
   return lead.length > 7 || (lead.length > 4 && /[.:,]$/.test(lead)) ? lead : "";
 }
 
@@ -227,7 +227,7 @@ function prose(text) {
   return box;
 }
 
-/* ---------- lista ---------- */
+/* ---------- list ---------- */
 
 function taskRow(t) {
   const meta = [TYPE[t.type] || t.type, t.topic];
@@ -236,7 +236,7 @@ function taskRow(t) {
     glyph(TASK[t.status].glyph, t.status),
     el("span", { className: "title" }, `#${t.id} ${t.title}`),
     el("span", { className: "meta" }, meta.join(", "),
-      needsRework(t) && el("strong", { className: "pending" }, " · refazer, há feedback") || ""));
+      needsRework(t) && el("strong", { className: "pending" }, " · redo, has feedback") || ""));
   if (t.id === selectedId()) row.setAttribute("aria-current", "page");
   return row;
 }
@@ -248,15 +248,15 @@ function renderList() {
     const hay = fold(["#" + t.id, t.title, t.topic, TYPE[t.type] || t.type, t.description, t.feedback].join(" "));
     return words.every(w => hay.includes(w));
   };
-  const overview = el("a", { className: "row overview-link", href: "#" }, el("span", { className: "title" }, "Panorama"));
+  const overview = el("a", { className: "row overview-link", href: "#" }, el("span", { className: "title" }, "Overview"));
   if (!selectedId()) overview.setAttribute("aria-current", "page");
   const parts = [overview];
-  const shown = board.tasks.filter(hit).reverse(); // mais recentes primeiro
+  const shown = board.tasks.filter(hit).reverse(); // newest first
 
   for (const status of ["submitted", "pending"]) {
     const ts = shown.filter(t => t.status === status);
     if (!ts.length) continue;
-    // As devolvidas com feedback vêm na frente: já têm correção esperando leitura.
+    // Tasks returned with feedback come first: there is a review waiting to be read.
     ts.sort((a, b) => Boolean(needsRework(b)) - Boolean(needsRework(a)));
     parts.push(el("section", { className: "group" },
       el("h2", null, `${TASK[status].group} (${ts.length})`), ...ts.map(taskRow)));
@@ -269,12 +269,12 @@ function renderList() {
     box.firstChild.addEventListener("click", () => { doneOpen = !box.open; });
     parts.push(box);
   }
-  if (!board.tasks.length) parts.push(el("p", { className: "none" }, "Nenhuma tarefa ainda. Elas aparecem aqui quando o tutor as atribuir."));
-  else if (!shown.length) parts.push(el("p", { className: "none" }, "Nenhuma tarefa corresponde à busca."));
+  if (!board.tasks.length) parts.push(el("p", { className: "none" }, "No tasks yet. They show up here when the tutor assigns them."));
+  else if (!shown.length) parts.push(el("p", { className: "none" }, "No task matches the search."));
   $("list").replaceChildren(...parts);
 }
 
-/* ---------- painel principal ---------- */
+/* ---------- main panel ---------- */
 
 function renderTask(t) {
   const st = TASK[t.status];
@@ -285,23 +285,23 @@ function renderTask(t) {
       el("span", null, "#" + t.id),
       el("span", null, TYPE[t.type] || t.type),
       el("span", null, t.topic),
-      el("span", null, "atribuída em " + day(t.assigned)),
+      el("span", null, "assigned on " + day(t.assigned)),
       t.estimate_min && t.status !== "accepted" ? el("span", null, duration(t.estimate_min)) : ""),
   ];
-  const feedback = t.feedback ? [el("h3", null, "Feedback do tutor"), prose(t.feedback)] : [];
-  const statement = [el("h3", null, "Enunciado"),
-    t.description ? prose(t.description) : el("p", { className: "meta" }, "Esta tarefa não tem enunciado escrito.")];
+  const feedback = t.feedback ? [el("h3", null, "Tutor feedback"), prose(t.feedback)] : [];
+  const statement = [el("h3", null, "Task"),
+    t.description ? prose(t.description) : el("p", { className: "meta" }, "This task has no written description.")];
   parts.push(...(needsRework(t) ? [...feedback, ...statement] : [...statement, ...feedback]));
-  if (t.status === "pending") parts.push(el("p", { className: "next" }, "Terminou? Avise o tutor na conversa para ele corrigir."));
+  if (t.status === "pending") parts.push(el("p", { className: "next" }, "Finished? Tell the tutor in the conversation to get a review."));
   return parts;
 }
 
 function weaknessRow(w) {
   const n = w.concepts_since_last_touch;
   return el("li", { className: "entry" },
-    el("span", { className: w.due ? "alert" : "yellow", title: "severidade " + w.severity }, "!".repeat(w.severity)),
+    el("span", { className: w.due ? "alert" : "yellow", title: "severity " + w.severity }, "!".repeat(w.severity)),
     el("div", null, w.name, el("div", { className: "meta" },
-      n ? `${n} ${n === 1 ? "conceito novo" : "conceitos novos"} desde a última revisão` : "em dia")));
+      n ? `${n} new ${n === 1 ? "concept" : "concepts"} since the last review` : "up to date")));
 }
 
 function renderOverview() {
@@ -309,7 +309,7 @@ function renderOverview() {
   const mastered = board.topics.filter(t => t.lifecycle !== "active" && t.status === "mastered").length;
   const parked = board.topics.filter(t => t.lifecycle === "parked").length;
   const due = board.weaknesses.filter(w => w.due), rest = board.weaknesses.filter(w => !w.due);
-  const parts = [el("h2", null, "Panorama"), el("h3", null, `Tópicos ativos (${active.length} de ${board.max_active})`)];
+  const parts = [el("h2", null, "Overview"), el("h3", null, `Active topics (${active.length} of ${board.max_active})`)];
 
   parts.push(active.length ? el("ul", null, ...active.map(t => {
     const [fill, label] = TOPIC[t.status] || TOPIC.touched;
@@ -318,20 +318,20 @@ function renderOverview() {
     return el("li", { className: "entry" }, dial,
       el("div", null, t.name, el("div", { className: "meta" },
         [label, t.bloom && "bloom " + t.bloom, t.dreyfus && "dreyfus " + t.dreyfus].filter(Boolean).join(", "))));
-  })) : el("p", { className: "meta" }, "Nenhum tópico ativo."));
-  if (mastered || parked) parts.push(el("p", { className: "meta" }, `Fora da lista: ${mastered} dominado(s), ${parked} em espera.`));
+  })) : el("p", { className: "meta" }, "No active topics."));
+  if (mastered || parked) parts.push(el("p", { className: "meta" }, `Not listed: ${mastered} mastered, ${parked} parked.`));
 
-  parts.push(el("h3", null, `Pontos fracos para revisar (${due.length})`));
-  parts.push(due.length ? el("ul", null, ...due.map(weaknessRow)) : el("p", { className: "meta" }, "Nenhuma revisão vencida."));
+  parts.push(el("h3", null, `Weaknesses to review (${due.length})`));
+  parts.push(due.length ? el("ul", null, ...due.map(weaknessRow)) : el("p", { className: "meta" }, "No overdue reviews."));
   if (rest.length) {
     const box = el("details", { className: "more" },
-      el("summary", null, `Outros pontos fracos abertos (${rest.length})`), el("ul", null, ...rest.map(weaknessRow)));
+      el("summary", null, `Other open weaknesses (${rest.length})`), el("ul", null, ...rest.map(weaknessRow)));
     box.open = moreOpen;
     box.addEventListener("toggle", () => { moreOpen = box.open; });
     parts.push(box);
   }
   if (board.badges.length) {
-    parts.push(el("h3", null, "Marcos"), el("ul", null, ...board.badges.slice(-5).reverse().map(b =>
+    parts.push(el("h3", null, "Milestones"), el("ul", null, ...board.badges.slice(-5).reverse().map(b =>
       el("li", { className: "entry" }, glyph("★", "yellow"),
         el("div", null, b.name, el("div", { className: "meta" }, day(b.date)))))));
   }
@@ -343,13 +343,13 @@ function renderDetail() {
   document.body.classList.toggle("reading", id !== null);
   document.title = (task ? `#${id} ${task.title}` : "Learn Board") + " · " + board.project;
   $("detail").replaceChildren(...(task ? renderTask(task)
-    : id !== null ? [el("h2", null, `A tarefa #${id} não existe`)] : renderOverview()));
+    : id !== null ? [el("h2", null, `Task #${id} doesn't exist`)] : renderOverview()));
 }
 
 function render() {
   $("project").textContent = "Learn Board · " + board.project;
-  $("who").textContent = board.levels.map(l => `${l.track}: nível ${l.n}, ${l.name}`).join(" · ") || "Sem nível avaliado";
-  $("xp").textContent = board.xp.toLocaleString("pt-BR") + " XP";
+  $("who").textContent = board.levels.map(l => `${l.track}: level ${l.n}, ${l.name}`).join(" · ") || "No level assessed";
+  $("xp").textContent = board.xp.toLocaleString("en") + " XP";
   renderList();
   renderDetail();
 }
@@ -360,7 +360,7 @@ async function refresh() {
     if (!res.ok) throw new Error(res.status);
     const text = await res.text();
     $("offline").hidden = true;
-    if (text === raw) return; // nada mudou: não mexe em rolagem, foco nem seleção
+    if (text === raw) return; // nothing changed: leave scroll, focus and selection alone
     board = JSON.parse(text);
     raw = text;
     render();

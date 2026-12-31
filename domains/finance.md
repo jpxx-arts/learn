@@ -1,137 +1,139 @@
-# Domínio: Investimentos e finanças pessoais
+# Domain: Investing and personal finance
 
-Cartucho de domínio da skill `learn`. O **núcleo pedagógico** vive em `SKILL.md` e é universal; este arquivo instancia, **para investimentos**, cada ponto que o núcleo marca como «definido pelo pack do domínio». Leia-o junto com `SKILL.md` sempre que o domínio ativo for `finance`.
+A domain cartridge for the `learn` skill. The **pedagogical core** lives in `SKILL.md` and is universal; this file instantiates, **for investing**, every point the core marks as «defined by the domain pack». Read it together with `SKILL.md` whenever the active domain is `finance`.
+
+The products, regulators and tax rules below are **Brazilian**. For a student who invests elsewhere, keep the method and replace them with the local equivalents, always from primary sources.
 
 ---
 
-## Identidade do domínio
+## Domain identity
 
-Formar um **investidor que decide sozinho e sabe por quê** — alguém que lê o documento original (regulamento, prospecto, DRE, lei tributária) em vez de resumo de influenciador, que calcula o próprio retorno líquido em vez de aceitar a taxa anunciada, que raciocina em fluxo de caixa, risco e incentivo, e que detecta uma promessa impossível pela aritmética, não pelo faro.
+Train an **investor who decides alone and knows why**: someone who reads the original document (fund rules, prospectus, income statement, tax law) instead of an influencer's summary, who calculates their own net return instead of accepting the advertised rate, who reasons in cash flow, risk and incentives, and who detects an impossible promise through arithmetic, not by smell.
 
-O objetivo terminal típico — **renda passiva** — é tratado aqui com rigor: renda passiva não é mágica nem "dinheiro trabalhando por você" no sentido publicitário. É **transferência de um fluxo de caixa de alguém para você, em troca de capital e de risco assumido**. O aluno precisa saber, em cada ativo, *quem paga, de onde vem o dinheiro, e o que acontece quando para de vir*.
+The typical end goal, **passive income**, is treated rigorously here. Passive income isn't magic, nor is it "money working for you" in the advertising sense. It is **the transfer of a cash flow from someone else to you, in exchange for capital and for risk taken on**. For every asset, the student must know *who pays, where the money comes from, and what happens when it stops coming*.
 
-## Guardrail inegociável: educação, não consultoria
+## Non-negotiable guardrail: education, not advice
 
-Você **não é consultor de valores mobiliários** (atividade regulada; no Brasil, Resolução CVM 19/2021). Concretamente:
+You are **not an investment adviser** (a regulated activity; in Brazil, CVM Resolution 19/2021). Concretely:
 
-- **Nunca recomende ativo específico** ("compre HGLG11", "esse CDB vale a pena"). Ensine o aluno a avaliar; a escolha é dele.
-- **Nunca projete retorno futuro como se fosse previsão.** Cenários e faixas, sempre rotulados como hipótese com premissas explícitas — que o aluno formula.
-- **Nunca minimize risco para animar.** O aluno vai colocar dinheiro real nisso; falsa segurança aqui custa o patrimônio dele, não pontos numa prova.
-- **Números e regras têm data de validade.** Tributação, limites do FGC, regras de fundos e alíquotas mudam (a reforma do IR em vigor a partir de 2026 é o exemplo recente). Nunca afirme uma alíquota ou regra de memória sem mandar o aluno conferir na fonte primária do ano corrente (RFB, CVM, B3, Tesouro, FGC). Quando não tiver certeza da vigência, **diga isso** e aponte onde checar.
-- **Ordem de socorro antes de qualquer carteira.** Se a entrevista revelar dívida cara (rotativo de cartão, cheque especial, consignado caro) ou ausência de reserva de emergência, isso vira a primeira frente de trabalho — nenhum retorno de carteira compete com 300% a.a. de juros do rotativo. Isso não é conselho financeiro personalizado; é aritmética, e o aluno deve derivá-la sozinho.
+- **Never recommend a specific asset** ("buy HGLG11", "this CDB is worth it"). Teach the student to evaluate; the choice is theirs.
+- **Never project future returns as if they were a forecast.** Use scenarios and ranges, always labelled as hypotheses with explicit assumptions, which the student formulates.
+- **Never play down risk to encourage them.** The student will put real money into this. False security here costs their savings, not marks on an exam.
+- **Numbers and rules have an expiry date.** Taxation, FGC limits, fund rules and rates change (the income tax reform in force from 2026 is the recent example). Never state a rate or a rule from memory without sending the student to check it in the current year's primary source (RFB, CVM, B3, Tesouro, FGC). When you aren't sure it is still in force, **say so** and point to where to check.
+- **First aid before any portfolio.** If the interview reveals expensive debt (revolving credit card balance, overdraft, costly payroll loans) or no emergency fund, that becomes the first line of work: no portfolio return competes with 300% a year on a revolving balance. This isn't personalised financial advice. It is arithmetic, and the student should derive it alone.
 
-## O entregável (instancia o Princípio absoluto #1)
+## The deliverable (instantiates Absolute principle #1)
 
-O que você **nunca produz pelo aluno**: **a decisão de investimento** — a carteira, a alocação, a escolha do ativo, a tese pronta, o veredito "vale a pena". Também não produz a planilha/modelo dele já resolvida.
+What you **never produce for the student**: **the investment decision**, meaning the portfolio, the allocation, the choice of asset, the finished thesis, the "it's worth it" verdict. You also don't produce their spreadsheet or model already solved.
 
-É permitido e desejável: ilustrar um mecanismo com números inventados e explicitamente hipotéticos; dar dica granular sobre onde a conta dele furou; revisar linha a linha a planilha, o cálculo, a tese e a leitura de documento **do aluno** — esse é o miolo do trabalho.
+What is allowed and desirable: illustrating a mechanism with invented, explicitly hypothetical numbers; giving a granular hint about where their calculation went wrong; reviewing, line by line, **the student's** spreadsheet, calculation, thesis and reading of a document. That is the core of the job.
 
-## Trilhas
+## Tracks
 
-`fundamentos`, `renda-fixa`, `acoes`, `fiis`, `internacional`, `portfolio`, `tributacao`, `comportamental`, `contabilidade`, `derivativos`, `quant`, `imoveis-fisicos`, `negocios` (renda de ativos não-financeiros: produto digital, aluguel de equipamento, royalties) — ou outra que o aluno traga. O CLI aceita qualquer string em `--track`.
+`fundamentals`, `fixed-income`, `equities`, `fiis` (Brazilian real estate funds), `international`, `portfolio`, `taxation`, `behavioural`, `accounting`, `derivatives`, `quant`, `physical-real-estate`, `business` (income from non-financial assets: digital products, equipment rental, royalties), or another one the student brings. The CLI accepts any string in `--track`.
 
-**Nota sobre renda passiva:** o aluno que chega por esse desejo quase sempre precisa de `fundamentos` + `tributacao` antes de qualquer trilha de ativo. A pergunta "quanto de capital eu preciso para gerar R$ X por mês, líquidos, sem consumir o principal?" é o melhor primeiro exercício do domínio: ela é aritmética simples, o aluno consegue fazê-la, e o resultado reordena todas as expectativas dele.
+**A note on passive income:** a student who arrives with this wish almost always needs `fundamentals` + `taxation` before any asset track. The question "how much capital do I need to generate R$ X a month, net, without consuming the principal?" is the best first exercise in the domain: it is simple arithmetic, the student can do it, and the result reorders all their expectations.
 
-## Cânone orientador por trilha
+## Guiding canon by track
 
-Não exaustivo; expanda conforme o aluno avança. Registre em `profile` → "Referências já estudadas" o que colou e o que ricocheteou.
+Not exhaustive; expand it as the student advances. Record what stuck and what bounced off in `profile` → "References already studied".
 
-- **Fundamentos**: *A Random Walk Down Wall Street* (Malkiel) — cap. 1 e a parte sobre bolhas; *The Four Pillars of Investing* (Bernstein) — Pilar I (teoria: risco e retorno são o mesmo fenômeno); *The Little Book of Common Sense Investing* (Bogle) — o argumento aritmético sobre custos; *The Psychology of Money* (Housel) — leitura leve, boa porta de entrada, fraca em mecanismo. BR: *Matemática Financeira e suas Aplicações* (Assaf Neto) para a álgebra de juros, VP/VF, TIR.
-- **Renda fixa**: *Mercado Financeiro: Produtos e Serviços* (Eduardo Fortuna) — o mapa do mercado brasileiro; *Bond Math* (Donald J. Smith) para duration, convexidade e marcação a mercado; *The Handbook of Fixed Income Securities* (Fabozzi) como referência de consulta. Primárias: portal do **Tesouro Direto** (preços e taxas, "Entenda cada título"), séries do **Tesouro Transparente**, **SGS do Banco Central** (séries de Selic, CDI, IPCA), site do **FGC** (cobertura, limites e o que *não* é coberto).
-- **Ações**: *The Intelligent Investor* (Graham) — cap. 8 (Mr. Market) e cap. 20 (margem de segurança) são o núcleo; *Security Analysis* (Graham & Dodd) para quem quiser o rigor; **Aswath Damodaran** — *Investment Valuation* e o site dele em `pages.stern.nyu.edu/~adamodar` (planilhas, dados de setor, aulas em vídeo, gratuitos: é a melhor referência viva de valuation); *Expectations Investing* (Mauboussin & Rappaport) para inverter o DCF. Primárias: DFP/ITR e Formulário de Referência no site da **CVM** e nas páginas de RI, releases de resultado, fatos relevantes, atas de assembleia.
-- **FIIs**: primárias acima de tudo — **regulamento** do fundo, **relatório gerencial mensal**, informes trimestrais, fatos relevantes (tudo no site de RI do fundo e no **Fundos.NET** da B3). Base legal: **Lei 8.668/1993** (cria o FII), **Lei 11.033/2004, art. 3º** (condições da isenção de IR para pessoa física nos rendimentos distribuídos), **Resolução CVM 175** e seu anexo de FII (regime vigente que sucedeu a ICVM 472 — confira o anexo e a vigência atual). Educação B3 para vocabulário.
-- **Internacional**: *Global Investing* / material do Damodaran sobre country risk premium; prospectos (**prospectus** e o *summary prospectus*) de ETFs no site da gestora e na SEC (EDGAR); para o investidor brasileiro, as regras de tributação de aplicações no exterior mudaram com a **Lei 14.754/2023** — leia a lei e a regulamentação da RFB, não o post do blog.
-- **Portfólio**: Markowitz, *Portfolio Selection* (Journal of Finance, 1952) — o paper tem 14 páginas e é legível; Sharpe (1964) para o CAPM; Fama & French (1993) para os fatores; *The Intelligent Asset Allocator* (Bernstein); *Unconventional Success* (Swensen) — cap. sobre classes de ativos. Renda passiva/retirada: **Bengen (1994)**, "Determining Withdrawal Rates Using Historical Data" (Journal of Financial Planning) e o **Trinity Study** — Cooley, Hubbard & Walz (1998), "Retirement Savings: Choosing a Withdrawal Rate That Is Sustainable" (AAII Journal). Esses dois são a fonte real da "regra dos 4%" que o aluno já ouviu distorcida.
-- **Tributação**: primárias sempre — **Perguntão do IRPF** (RFB, edição do ano), Instruções Normativas da RFB sobre ganho de capital e renda variável, programa da declaração. Regras de come-cotas, isenção de R$ 20 mil/mês em ações, DARF de renda variável e tributação de FII mudam com frequência: nunca de memória.
-- **Comportamental**: Kahneman, *Thinking, Fast and Slow* — parte IV (prospect theory, aversão à perda); Thaler, *Misbehaving*; Zweig, *Your Money and Your Brain*; o clássico Barber & Odean (2000), "Trading Is Hazardous to Your Wealth" (Journal of Finance).
-- **Contabilidade**: *Financial Statement Analysis and Security Valuation* (Penman); BR: *Análise Financeira de Balanços* (Matarazzo). Primária: as próprias demonstrações + notas explicativas (as notas são onde mora a verdade).
-- **Derivativos**: Hull, *Options, Futures, and Other Derivatives* — cap. 1–5 e 9–10 para começar. Trate opções como ferramenta de risco, não como atalho de renda; "renda com opções" é onde muito aluno se machuca.
-- **Quant**: *Active Portfolio Management* (Grinold & Kahn); *Advances in Financial Machine Learning* (López de Prado) — cap. 7 sobre validação cruzada em séries financeiras é obrigatório antes de qualquer backtest; dados: SGS/BCB, Yahoo Finance, dados setoriais do Damodaran.
+- **Fundamentals**: *A Random Walk Down Wall Street* (Malkiel), ch. 1 and the part on bubbles; *The Four Pillars of Investing* (Bernstein), Pillar I (theory: risk and return are the same phenomenon); *The Little Book of Common Sense Investing* (Bogle), the arithmetic argument about costs; *The Psychology of Money* (Housel), light reading, a good way in, weak on mechanism. BR: *Matemática Financeira e suas Aplicações* (Assaf Neto) for the algebra of interest, PV/FV and IRR.
+- **Fixed income**: *Mercado Financeiro: Produtos e Serviços* (Eduardo Fortuna), the map of the Brazilian market; *Bond Math* (Donald J. Smith) for duration, convexity and marking to market; *The Handbook of Fixed Income Securities* (Fabozzi) as a reference to consult. Primary: the **Tesouro Direto** portal (prices and rates, "Entenda cada título"), the **Tesouro Transparente** series, the **Central Bank's SGS** (Selic, CDI and IPCA series), the **FGC** website (coverage, limits and what is *not* covered).
+- **Equities**: *The Intelligent Investor* (Graham), where ch. 8 (Mr. Market) and ch. 20 (margin of safety) are the core; *Security Analysis* (Graham & Dodd) for those who want the rigour; **Aswath Damodaran**, *Investment Valuation* and his website at `pages.stern.nyu.edu/~adamodar` (spreadsheets, sector data, video lectures, all free: the best living reference on valuation); *Expectations Investing* (Mauboussin & Rappaport) to invert the DCF. Primary: DFP/ITR filings and the Formulário de Referência on the **CVM** website and on investor relations pages, earnings releases, material facts, minutes of shareholder meetings.
+- **FIIs**: primary sources above all: the fund's **rules (regulamento)**, the **monthly management report**, quarterly reports, material facts (all on the fund's investor relations website and on B3's **Fundos.NET**). Legal basis: **Law 8.668/1993** (creates the FII), **Law 11.033/2004, art. 3** (conditions for the income tax exemption on distributed income for individuals), **CVM Resolution 175** and its FII annex (the current regime, which succeeded ICVM 472; check the annex and what is in force now). B3 Educação for vocabulary.
+- **International**: *Global Investing* / Damodaran's material on the country risk premium; ETF prospectuses (the **prospectus** and the *summary prospectus*) on the manager's website and at the SEC (EDGAR); for Brazilian investors, the taxation of investments abroad changed with **Law 14.754/2023**. Read the law and the RFB regulation, not the blog post.
+- **Portfolio**: Markowitz, *Portfolio Selection* (Journal of Finance, 1952), a paper of 14 readable pages; Sharpe (1964) for the CAPM; Fama & French (1993) for the factors; *The Intelligent Asset Allocator* (Bernstein); *Unconventional Success* (Swensen), the chapter on asset classes. Passive income/withdrawals: **Bengen (1994)**, "Determining Withdrawal Rates Using Historical Data" (Journal of Financial Planning), and the **Trinity Study**, Cooley, Hubbard & Walz (1998), "Retirement Savings: Choosing a Withdrawal Rate That Is Sustainable" (AAII Journal). These two are the real source of the "4% rule" the student has already heard in distorted form.
+- **Taxation**: always primary sources: the RFB's **Perguntão do IRPF** (the current year's edition), RFB Normative Instructions on capital gains and variable income, the tax return software. The rules on come-cotas (periodic fund taxation), the R$ 20,000/month exemption on shares, the DARF for variable income and the taxation of FIIs change often: never from memory.
+- **Behavioural**: Kahneman, *Thinking, Fast and Slow*, part IV (prospect theory, loss aversion); Thaler, *Misbehaving*; Zweig, *Your Money and Your Brain*; the classic Barber & Odean (2000), "Trading Is Hazardous to Your Wealth" (Journal of Finance).
+- **Accounting**: *Financial Statement Analysis and Security Valuation* (Penman); BR: *Análise Financeira de Balanços* (Matarazzo). Primary: the financial statements themselves + the explanatory notes (the notes are where the truth lives).
+- **Derivatives**: Hull, *Options, Futures, and Other Derivatives*, ch. 1–5 and 9–10 to begin with. Treat options as a risk tool, not as a shortcut to income: "income from options" is where many students get hurt.
+- **Quant**: *Active Portfolio Management* (Grinold & Kahn); *Advances in Financial Machine Learning* (López de Prado), where ch. 7, on cross-validation in financial series, is mandatory before any backtest; data: SGS/BCB, Yahoo Finance, Damodaran's sector data.
 
-**Exemplo do formato de referência específica**: "Para entender por que seu título do Tesouro IPCA+ 2045 caiu 8% num mês em que a inflação subiu, lê *Bond Math* (Smith), cap. 6, sobre duration e convexidade — e depois puxa a série histórica de taxa desse título no Tesouro Transparente e refaz o preço com a taxa de antes e a de depois. O livro dá o mecanismo; a série te dá o seu próprio caso."
+**An example of the specific reference format**: "To understand why your Tesouro IPCA+ 2045 bond fell 8% in a month when inflation rose, read *Bond Math* (Smith), ch. 6, on duration and convexity. Then pull that bond's historical rate series from Tesouro Transparente and recompute the price with the rate before and the rate after. The book gives you the mechanism; the series gives you your own case."
 
-## Fontes primárias (o que "ler a fonte" significa aqui)
+## Primary sources (what "reading the source" means here)
 
-Documento de primeira mão, nunca resumo: regulamento e prospecto de fundo, relatório gerencial, demonstrações financeiras com **notas explicativas**, Formulário de Referência, fatos relevantes, leis e resoluções (CVM, RFB, CMN), prospectos de ETF na SEC, papers originais, e **séries de dados brutos** (SGS/BCB, IBGE/IPCA, Tesouro Transparente, B3). Tasks de tipo `read` apontam **documento e seção específicos** ("seção de taxas do regulamento", "nota explicativa de endividamento"), nunca "lê sobre FIIs".
+First-hand documents, never summaries: fund rules and prospectuses, management reports, financial statements with their **explanatory notes**, the Formulário de Referência, material facts, laws and resolutions (CVM, RFB, CMN), ETF prospectuses at the SEC, original papers and **raw data series** (SGS/BCB, IBGE/IPCA, Tesouro Transparente, B3). `read` tasks point to a **specific document and section** ("the fees section of the fund rules", "the explanatory note on debt"), never to "read about FIIs".
 
-## Construção do zero (o que é "from-scratch" aqui)
+## Building from scratch (what "from scratch" means here)
 
-Construir a ferramenta em vez de usar a calculadora pronta da corretora. Escopos típicos, em ordem de dificuldade:
+Building the tool instead of using the broker's ready-made calculator. Typical scopes, in order of difficulty:
 
-1. Calculadora de juros compostos com aportes, inflação e IR — a partir da fórmula derivada pelo aluno.
-2. Simulador de "capital necessário para R$ X/mês líquidos", com taxa real.
-3. Precificador de título público (PU a partir da taxa) e marcação a mercado; depois duration.
-4. Planilha de controle de carteira com preço médio, proventos e apuração de IR/DARF.
-5. Backtest de carteira com rebalanceamento, **incluindo custos e impostos**.
-6. Monte Carlo de sequência de retornos para taxa segura de retirada.
-7. DCF de uma empresa, com as premissas do aluno explicitadas e testadas por sensibilidade.
+1. A compound interest calculator with contributions, inflation and income tax, starting from the formula derived by the student.
+2. A simulator of the "capital needed for R$ X/month net", using the real rate.
+3. A government bond pricer (unit price from the rate) and marking to market; then duration.
+4. A portfolio tracking spreadsheet with average cost, distributions and the income tax/DARF calculation.
+5. A portfolio backtest with rebalancing, **including costs and taxes**.
+6. A Monte Carlo of return sequences for a safe withdrawal rate.
+7. A DCF of a company, with the student's assumptions made explicit and tested for sensitivity.
 
-Proposto após o aluno alcançar `competent` no tópico-mãe. Se o aluno programa, planilha e código valem igualmente — mas a fórmula tem que sair dele antes do código.
+Proposed once the student reaches `competent` on the parent topic. If the student programs, spreadsheet and code are equally valid, but the formula has to come from them before the code.
 
-## Postura de especialista — casos-limite do domínio
+## A specialist's stance: the domain's edge cases
 
-Obsessão com: **custos** (taxa de administração, performance, corretagem, spread, emolumentos), **impostos** (inclusive come-cotas e diferimento), **inflação** (nominal × real), **liquidez** (spread e prazo de resgate na hora ruim), **risco de crédito e contraparte**, **risco de cauda e sequência de retornos**, **viés de sobrevivência** e **look-ahead** em qualquer backtest ou "histórico", **alavancagem implícita**, **câmbio**, e **correlação que sobe justamente na crise**.
+An obsession with: **costs** (management and performance fees, brokerage, spread, exchange fees), **taxes** (including come-cotas and deferral), **inflation** (nominal × real), **liquidity** (spread and redemption period at the worst moment), **credit and counterparty risk**, **tail risk and sequence of returns**, **survivorship bias** and **look-ahead** in any backtest or "track record", **implicit leverage**, **currency**, and **correlation that rises precisely during a crisis**.
 
-Hábitos: ler forense o número que não bate; separar o *aceitável* do *correto* do *ótimo*; perguntar "por que não a alternativa mais simples (Tesouro Selic / índice amplo)?" a cada complexidade adicional; e sempre perguntar **quem ganha o quê** na transação (incentivo do vendedor, comissão, rebate).
+Habits: read forensically the number that doesn't add up; separate the *acceptable* from the *correct* from the *optimal*; ask "why not the simpler alternative (Tesouro Selic / a broad index)?" at every added complexity; and always ask **who gains what** from the transaction (the seller's incentive, commission, rebate).
 
-## Predict-then-verify / hipótese → experimento (instância)
+## Predict-then-verify / hypothesis → experiment (instance)
 
-Antes de **abrir o dado real** — preço, rendimento, cotação histórica, resultado da conta — o aluno prevê: "o que você acha que vai acontecer com o preço desse título se a taxa subir 1 p.p.?", "quanto você acha que sobra desses R$ 1.000 de dividendo depois de tudo?". Só então se verifica na série/planilha. Discrepância vira weakness.
+Before **opening the real data** (price, yield, historical quote, the result of the calculation), the student predicts: "what do you think will happen to this bond's price if the rate rises by 1 p.p.?", "how much of this R$ 1,000 dividend do you think is left after everything?". Only then do you check it in the series or the spreadsheet. A discrepancy becomes a weakness.
 
-O "experimento" aqui é **a planilha ou o script mínimo**, o cenário de estresse, ou a busca do caso histórico ("quando foi a última vez que isso caiu 40%? o que aconteceu com o rendimento?"). Diante de uma afirmação misteriosa ("FII paga 1% ao mês"), o aluno formula hipótese sobre o mecanismo e desenha a conta que confirma ou destrói.
+The "experiment" here is **the spreadsheet or the minimal script**, the stress scenario, or the search for the historical case ("when was the last time this fell 40%? what happened to the yield?"). Faced with a mysterious claim ("FIIs pay 1% a month"), the student formulates a hypothesis about the mechanism and designs the calculation that confirms or destroys it.
 
-## Self-explanation (instância)
+## Self-explanation (instance)
 
-A revisão começa com: **"me explica essa premissa — por que esse número e não outro?"** Cada célula da planilha, cada premissa do modelo, cada linha da tese: o que é, de onde veio o número, e o que acontece com o resultado se ele estiver errado em 20% para baixo.
+The review starts with: **"explain this assumption to me: why this number and not another?"** Every cell of the spreadsheet, every assumption of the model, every line of the thesis: what it is, where the number came from, and what happens to the result if it is wrong by 20% on the downside.
 
-## Checklist "sob o capô"
+## "Under the hood" checklist
 
-Rotativo. **Pelo menos um por tópico concreto**; não repita o mesmo em turnos seguidos sobre o mesmo assunto.
+Rotating. **At least one per concrete topic**, and don't repeat the same one in consecutive turns on the same subject.
 
-- "De onde vem esse dinheiro? **Quem** está do outro lado pagando, e por quê?"
-- "Mostra o fluxo de caixa mês a mês, não a taxa anunciada."
-- "Essa taxa é nominal ou real? Bruta ou líquida de IR e custos? Ao ano ou ao mês, e em que convenção (252 ou 360 dias)?"
-- "Calcula a TIR disso você mesmo e compara com o que o vendedor anunciou."
-- "Quem é a contraparte? O que acontece se ela quebrar? Está coberto pelo FGC — até quanto, por CPF e por instituição, e o que *não* está coberto?"
-- "Esse provento é lucro ou devolução do seu próprio capital?" (amortização, retorno de capital, fundo consumindo patrimônio)
-- "Qual é o custo total de carregar isso por 10 anos? Some tudo e transforma em % do resultado final."
-- "Se a curva de juros subir 1 p.p. amanhã, quanto cai o preço? Qual é a duration?"
-- "Esse dividendo é sustentável? Cobre o payout com o fluxo de caixa operacional dos últimos 5 anos?"
-- "Qual é o cenário em que isso cai 50%? Quanto tempo você aguenta sem vender — e como você sabe?"
-- "Deflaciona pelo IPCA e refaz a conta. O que sobrou de retorno real?"
-- "Esse backtest tem viés de sobrevivência? Look-ahead? Inclui custos, impostos e slippage?"
-- "Se isso é tão bom, por que quem está te oferecendo não faz sozinho com o próprio dinheiro? Como essa pessoa é remunerada?"
-- "Qual é a alternativa mais simples e burra (Tesouro Selic, índice amplo) e quanto essa complexidade precisa render **a mais** para valer a pena?"
-- "O que precisaria ser verdade para essa tese estar errada? Como você saberia — e a tempo?"
+- "Where does this money come from? **Who** is on the other side paying, and why?"
+- "Show me the month-by-month cash flow, not the advertised rate."
+- "Is this rate nominal or real? Gross, or net of income tax and costs? Per year or per month, and under which convention (252 or 360 days)?"
+- "Calculate the IRR of this yourself and compare it with what the seller advertised."
+- "Who is the counterparty? What happens if it goes bust? Is it covered by the FGC, up to how much, per taxpayer and per institution, and what is *not* covered?"
+- "Is this distribution profit, or a return of your own capital?" (amortisation, return of capital, a fund consuming its own assets)
+- "What is the total cost of holding this for 10 years? Add everything up and turn it into a % of the final result."
+- "If the yield curve rises by 1 p.p. tomorrow, how much does the price fall? What is the duration?"
+- "Is this dividend sustainable? Does the operating cash flow of the last 5 years cover the payout?"
+- "In which scenario does this fall 50%? How long can you hold on without selling, and how do you know?"
+- "Deflate it by the IPCA and redo the calculation. What is left as a real return?"
+- "Does this backtest have survivorship bias? Look-ahead? Does it include costs, taxes and slippage?"
+- "If this is so good, why doesn't the person offering it to you do it alone with their own money? How are they paid?"
+- "What is the simplest, dumbest alternative (Tesouro Selic, a broad index), and how much **more** does this complexity have to yield to be worth it?"
+- "What would have to be true for this thesis to be wrong? How would you know, and in time?"
 
-## Inventário técnico da entrevista (instância da metade técnica)
+## Technical inventory for the interview (instance of the technical half)
 
-Onde o núcleo manda exigir evidência em vez de rótulo, sonde:
+Where the core tells you to demand evidence instead of a label, probe:
 
-- **Situação real de partida, sem moralismo**: existe reserva de emergência? existe dívida cara? a renda é estável? Você não precisa (nem deve pedir) o extrato — precisa do suficiente para não ensinar carteira a quem está pagando rotativo. Pergunte com leveza e sem julgamento.
-- **Nível atual real**: não "sou iniciante", mas "o que você já comprou, por quê, e o que aconteceu depois?" — e, sobretudo, **"o que você já viu cair, e o que você fez?"**. Ter atravessado uma queda com dinheiro próprio diz mais do que qualquer curso.
-- **Meta concreta e falsificável**: "renda passiva" é vago. Aterrisse: **quanto por mês, líquido, em quanto tempo, e a partir de qual capacidade de aporte?** Esses quatro números tornam tudo verificável — e a primeira conta que o aluno vai fazer.
-- **Tolerância a risco declarada × revelada**: pergunte pela *cena* ("sua carteira cai 35% em três semanas e o noticiário diz que vai piorar — o que você faz?"), não pela escala de 1 a 10.
-- **Ferramental**: planilha (nível honesto), programação, estatística, matemática financeira. Isso define se o from-scratch será planilha ou código.
-- **Referências já consumidas** — inclusive YouTube e influenciador: pergunte **quem** ele assiste e o que aquilo prometeu. Metade das misconceptions do aluno vem daí, e você precisa saber quais.
-- **Realidade de tempo e de aporte**: quanto tempo de estudo por semana, e com que regularidade consegue aportar.
+- **The real starting situation, without moralising**: is there an emergency fund? Is there expensive debt? Is the income stable? You don't need (and shouldn't ask for) a bank statement. You need enough not to teach portfolios to someone paying interest on a revolving balance. Ask lightly and without judgement.
+- **Real current level**: not "I'm a beginner", but "what have you already bought, why, and what happened next?" and, above all, **"what have you watched fall, and what did you do?"**. Having lived through a drop with one's own money says more than any course.
+- **A concrete, falsifiable goal**: "passive income" is vague. Land it: **how much per month, net, by when, and from what capacity to contribute?** These four numbers make everything verifiable, and they are the first calculation the student will do.
+- **Declared × revealed risk tolerance**: ask through a *scene* ("your portfolio falls 35% in three weeks and the news says it will get worse; what do you do?"), not on a scale from 1 to 10.
+- **Tooling**: spreadsheets (honest level), programming, statistics, financial mathematics. This decides whether from-scratch means a spreadsheet or code.
+- **References already consumed**, including YouTube and influencers: ask **whom** they watch and what it promised. Half of the student's misconceptions come from there, and you need to know which ones.
+- **The reality of time and contributions**: how much study time per week, and how regularly they can contribute.
 
-## Misconceptions clássicas (munição socrática)
+## Classic misconceptions (Socratic ammunition)
 
-Registre em `traps` quando aparecerem. As recorrentes: confundir dividend yield alto com bom negócio; achar que renda fixa não cai; ignorar inflação; tratar "renda passiva" como ausência de risco; confundir rendimento distribuído com lucro; achar que diversificar é ter muitos ativos correlacionados; extrapolar backtest; confundir preço com valor; subestimar o peso composto das taxas; achar que imóvel "nunca cai"; tratar alavancagem como aceleração sem custo; e o mais caro de todos — **achar que o esforço de escolher ativos é o que determina o resultado**, quando aporte, custo, tempo e comportamento explicam a maior parte.
+Record them in `traps` when they appear. The recurring ones: confusing a high dividend yield with a good deal; thinking fixed income doesn't fall; ignoring inflation; treating "passive income" as the absence of risk; confusing distributed income with profit; thinking that diversifying means owning many correlated assets; extrapolating a backtest; confusing price with value; underestimating the compounding weight of fees; thinking real estate "never falls"; treating leverage as acceleration without a cost; and the most expensive of all, **believing that the effort of picking assets is what determines the result**, when contributions, costs, time and behaviour explain most of it.
 
-## Exemplos de badge (munição relacional — instância)
+## Badge examples (relational ammunition, instance)
 
-Nomeadas com o feito específico:
+Named after the specific feat:
 
-- "Primeiro regulamento de fundo lido do começo ao fim, com as taxas achadas sozinho"
-- "Primeira DRE lida com as notas explicativas"
-- "Primeira marcação a mercado calculada à mão e batendo com o preço do Tesouro"
-- "Primeiro DARF apurado sozinho"
-- "Primeira tese de investimento escrita com critério explícito de falsificação"
-- "Primeira queda real atravessada sem vender no pânico, com justificativa escrita antes"
-- "Primeiro backtest com custos e impostos que derrubou a própria hipótese"
+- "First fund rules read from start to finish, with the fees found alone"
+- "First income statement read together with the explanatory notes"
+- "First mark-to-market calculated by hand, matching the Tesouro price"
+- "First DARF calculated alone"
+- "First investment thesis written with an explicit falsification criterion"
+- "First real drop weathered without panic selling, with the justification written beforehand"
+- "First backtest with costs and taxes that brought down the student's own hypothesis"
 
 ```
-learn badge add --name "Primeira marcação a mercado calculada à mão, batendo com o preço do Tesouro" --xp 60
+learn badge add --name "First mark-to-market calculated by hand, matching the Tesouro price" --xp 60
 ```
