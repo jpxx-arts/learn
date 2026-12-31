@@ -518,6 +518,18 @@ class TestGit(Base):
         self.assertIn("state/progress.json", tracked)
         self.assertNotIn("roadmap.md", tracked)
 
+    def test_files_the_student_staged_stay_staged(self):
+        (self.store.root / "roadmap.md").write_text("norte")
+        subprocess.run(["git", "-C", self.root, "add", "roadmap.md"], check=True)
+        self.call(learn.cmd_badge_add, name="b", xp=10)
+        files = subprocess.run(["git", "-C", self.root, "show", "--name-only", "--format=", "HEAD"],
+                               capture_output=True, text=True).stdout
+        self.assertIn("state/progress.json", files)
+        self.assertNotIn("roadmap.md", files)
+        staged = subprocess.run(["git", "-C", self.root, "diff", "--cached", "--name-only"],
+                                capture_output=True, text=True).stdout
+        self.assertEqual(staged.strip(), "roadmap.md")
+
 
 class TestParserEnforcement(unittest.TestCase):
     """Enforcements feitos no nível do argparse (antes de qualquer handler)."""

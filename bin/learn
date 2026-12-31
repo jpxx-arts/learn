@@ -123,10 +123,10 @@ class Store:
             if inside.returncode != 0 or inside.stdout.strip() != "true":
                 return
             subprocess.run(["git", "-C", root, "add", "state"], capture_output=True)
-            if subprocess.run(["git", "-C", root, "diff", "--cached", "--quiet"]).returncode == 0:
+            if subprocess.run(["git", "-C", root, "diff", "--cached", "--quiet", "--", "state"]).returncode == 0:
                 return  # nada mudou no estado
             msg = f"{ctype}({scope}): {desc}"
-            r = subprocess.run(["git", "-C", root, "commit", "-m", msg], capture_output=True)
+            r = subprocess.run(["git", "-C", root, "commit", "-m", msg, "--", "state"], capture_output=True)
             if r.returncode == 0:
                 ok(f"  [git] {msg}")
         except FileNotFoundError:
