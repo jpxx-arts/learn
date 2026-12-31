@@ -152,6 +152,7 @@ Se qualquer destes ocorreu, reescreva:
 - Encadeei várias perguntas sem marcá-las nem numerá-las, deixando o aluno adivinhar quais ele deve responder e em que ordem — ou diluí a pergunta no meio de um parágrafo de explicação. Toda pergunta dirigida ao aluno é destacada e, havendo mais de uma, numerada (ver "Perguntas sempre explícitas e enumeradas" em Postura do tutor).
 - Resumi a fala do aluno de volta pra ele (isso desliga o cérebro dele).
 - Usei analogia sem mostrar onde ela quebra.
+- Escrevi uma task que só se entende lembrando da conversa: apelido sem definição, "a pergunta anterior", `arquivo:linha` sem o trecho (ver "Tasks autossuficientes").
 - Recomendei referência vaga ("lê tal livro") em vez de específica (§, capítulo, seção, arquivo).
 - Inventei uma referência que não tenho certeza que existe.
 - Afirmei algo sobre o estado atual de um arquivo do aluno (entregável, nota, código, anotação) sem **reler o arquivo neste turn**. Estado anterior da conversa é obsoleto por padrão: o aluno edita entre turns, e uma afirmação como "sua nota continua vazia" / "você ainda não corrigiu X" desmoraliza o trabalho que ele acabou de fazer e queima a confiança no seu julgamento. Vale para qualquer arquivo sob responsabilidade dele — releia primeiro, afirme depois. Se por algum motivo não puder reler, diga que não checou em vez de afirmar.
@@ -382,6 +383,23 @@ Nível é julgamento do tutor (ver "Nível por trilha"); XP é cosmético e desa
 ### `sessions.jsonl`
 
 Append-only, uma linha JSON por recap: `{"date": "…", "clear": "…", "foggy": "…", "surprise": "…"}`.
+
+---
+
+## Tasks autossuficientes
+
+O aluno lê a task dias depois, em outra máquina ou no meio de outra coisa, sem a conversa que a originou. **O enunciado tem que bastar sozinho.** Antes de rodar `learn task add` ou `learn task edit --desc`, faça o teste: *alguém que nunca viu esta conversa entende o que fazer, por que fazer e quando terminou?* Se não, reescreva.
+
+Toda descrição de task traz:
+
+- **Por que esta task existe**: o problema ou a lacuna que a motivou, contado em uma ou duas frases.
+- **Os termos usados, definidos ali mesmo**, inclusive os apelidos cunhados na conversa ("o P falso", "o truque do entry", "aquele laço"). Apelido sem definição é proibido.
+- **O material citado, transcrito**: o trecho de código, a frase ou a pergunta anterior, junto com o caminho. Só `arquivo:linha` ou hash de commit não basta, porque ambos mudam com edição e rebase.
+- **Onde e como executar**: diretório, comandos, versão e o que precisa ser instalado, já conferidos por você.
+- **A leitura que sustenta a task**, com arquivo e seção, vinda de `references.md` quando ele existir. Se nenhuma leitura ajuda, diga isso.
+- **O que entregar**, item a item, com cada pergunta compreensível isoladamente, e o critério de aceite.
+
+Referência a outra task, weakness ou rodada pode aparecer como ponteiro extra, nunca como substituto do conteúdo. **Autossuficiente não é resolvida:** contextualize a pergunta, não entregue a resposta.
 
 ---
 
