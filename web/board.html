@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn Board</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='none' stroke='%2315806f' stroke-width='2'/%3E%3Cpath d='M8 2a6 6 0 0 1 0 12z' fill='%2315806f'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #eef2f1; --panel: #fbfcfc; --ink: #17211f; --muted: #566663;
+  --line: #d3dcda; --select: #dcebe7; --code: #e9efee;
+  --accent: #0c6b5c; --todo: #885500; --review: #1d5fa8; --alert: #ad2f28;
+  --mono: ui-monospace, "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111817; --panel: #182120; --ink: #e0e8e6; --muted: #98a9a5;
+    --line: #2c3937; --select: #223835; --code: #111a19;
+    --accent: #62c9b4; --todo: #e0ac52; --review: #7fb4ee; --alert: #f08a80;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; height: 100dvh; display: flex; flex-direction: column;
+  background: var(--bg); color: var(--ink);
+  font: 15px/1.5 system-ui, sans-serif;
+}
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+
+header {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px;
+  padding: 14px 24px; border-bottom: 1px solid var(--line);
+}
+header h1 { font-size: 17px; }
+header p { color: var(--muted); }
+#xp { margin-left: auto; font-variant-numeric: tabular-nums; }
+#offline { padding: 8px 24px; color: var(--alert); border-bottom: 1px solid var(--line); }
+
+.layout { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(300px, 380px) 1fr; }
+#side { overflow-y: auto; padding: 16px 12px 32px; border-right: 1px solid var(--line); }
+#search {
+  width: 100%; padding: 8px 12px; margin-bottom: 12px; font: inherit; color: inherit;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+}
+#search::placeholder { color: var(--muted); opacity: 1; }
+.row {
+  display: grid; grid-template-columns: 18px 1fr; gap: 0 8px;
+  padding: 8px 12px; border-radius: 6px; color: inherit; text-decoration: none;
+}
+.row:hover { background: var(--panel); }
+.row[aria-current] { background: var(--select); }
+.overview-link { display: block; }
+.row .title { overflow-wrap: anywhere; }
+.row .meta { grid-column: 2; }
+.meta { color: var(--muted); font-size: 13px; }
+.group { margin-top: 16px; }
+.group > h2, .group > summary { padding: 4px 12px; font-size: 13px; font-weight: 600; color: var(--muted); }
+summary { cursor: pointer; }
+.none { padding: 8px 12px; color: var(--muted); }
+
+.pending { color: var(--todo); } .submitted { color: var(--review); } .accepted { color: var(--accent); }
+.alert { color: var(--alert); }
+.green { color: var(--accent); } .yellow { color: var(--todo); } .red { color: var(--alert); }
+
+main { overflow-y: auto; background: var(--panel); padding: 32px clamp(20px, 5vw, 64px) 64px; }
+main:focus { outline: none; }
+main > * { max-width: 46rem; }
+main h2 { font-size: 25px; line-height: 1.25; text-wrap: balance; overflow-wrap: anywhere; }
+main h3 { font-size: 17px; margin: 32px 0 8px; }
+#back { display: none; margin-bottom: 16px; }
+.facts { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 12px; color: var(--muted); font-size: 14px; }
+.next { margin-top: 20px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 6px; }
+
+.text { font-size: 16px; line-height: 1.65; overflow-wrap: anywhere; }
+.text p { white-space: pre-wrap; }
+.text .gap { margin-top: 14px; }
+.text .item { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; margin-top: 4px; }
+.text pre, .text code { font-family: var(--mono); font-size: 14px; background: var(--code); border-radius: 4px; }
+.text pre { margin: 10px 0; padding: 12px 14px; overflow-x: auto; line-height: 1.5; }
+.text code { padding: 1px 4px; }
+
+.entry { display: grid; grid-template-columns: 30px 1fr; gap: 0 8px; padding: 9px 0; border-top: 1px solid var(--line); }
+.entry > div { overflow-wrap: anywhere; min-width: 0; }
+/* ○ ◔ ◑ ● do board do CLI, desenhados: na maioria das fontes eles saem com tamanhos diferentes. */
+.dial {
+  width: 15px; height: 15px; margin-top: 4px; border: 2px solid; border-radius: 50%;
+  background: conic-gradient(currentColor var(--fill), transparent 0);
+}
+.more { margin-top: 12px; } .more > summary { padding: 6px 0; color: var(--muted); }
+
+@media (max-width: 760px) {
+  body { height: auto; min-height: 100dvh; }
+  .layout { display: block; }
+  #side { border-right: 0; overflow: visible; }
+  main { overflow: visible; padding-top: 20px; }
+  header { padding: 12px 20px; }
+  body.reading #side, body:not(.reading) .overview-link { display: none; }
+  body.reading #back { display: inline-block; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="project">Learn Board</h1>
+  <p id="who"></p>
+  <p id="xp"></p>
+</header>
+<p id="offline" role="status" hidden>Sem resposta do Learn Board. O que está na tela pode estar desatualizado.</p>
+<div class="layout">
+  <nav id="side" aria-label="Tarefas">
+    <input id="search" type="search" placeholder="Buscar nas tarefas" aria-label="Buscar nas tarefas">
+    <div id="list"></div>
+  </nav>
+  <main id="main" tabindex="-1">
+    <a id="back" href="#">Todas as tarefas</a>
+    <div id="detail"></div>
+  </main>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const TASK = {
+  submitted: { glyph: "▶", label: "aguardando correção", group: "Aguardando correção" },
+  pending: { glyph: "○", label: "a fazer", group: "A fazer" },
+  accepted: { glyph: "✓", label: "concluída", group: "Concluídas" },
+};
+const TYPE = { read: "leitura", exercise: "exercício", build: "construção" };
+const TOPIC = {
+  touched: ["0%", "visto"], practiced: ["25%", "praticado"],
+  teachback_ok: ["50%", "explicado de volta"], mastered: ["100%", "dominado"],
+};
+let board = null, raw = "", doneOpen = false, moreOpen = false;
+
+// Todo texto do estado entra como nó de texto; nada aqui passa por innerHTML.
+function el(tag, props, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k in node) node[k] = v; else node.setAttribute(k, v);
+  }
+  node.append(...kids.filter(k => k !== null && k !== undefined && k !== ""));
+  return node;
+}
+const glyph = (text, cls) => el("span", { className: cls || "", "aria-hidden": "true" }, text);
+const day = iso => (iso || "").split("-").reverse().join("/");
+function duration(min) {
+  const h = Math.floor(min / 60), m = min % 60;
+  return "~" + [h && h + " h", m && m + " min"].filter(Boolean).join(" ");
+}
+const selectedId = () => Number((location.hash.match(/^#task-(\d+)$/) || [])[1]) || null;
+const needsRework = t => t.status === "pending" && t.feedback;
+
+/* ---------- enunciado: texto puro com convenções leves ---------- */
+
+function inline(text) {
+  const out = [], re = /(https?:\/\/[^\s<>"')\]]+)|`([^`\n]+)`|\btasks?\s+#(\d+)/gi;
+  let at = 0;
+  for (const m of text.matchAll(re)) {
+    let shown = m[0], node = null;
+    if (m[1]) {
+      shown = m[1].replace(/[.,;:]+$/, "");
+      node = el("a", { href: shown, target: "_blank", rel: "noreferrer" }, shown);
+    } else if (m[2]) {
+      node = el("code", null, m[2]);
+    } else if (board.tasks.some(t => t.id === Number(m[3]))) {
+      node = el("a", { href: "#task-" + m[3] }, shown);
+    }
+    if (!node) continue;
+    out.push(text.slice(at, m.index), node);
+    at = m.index + shown.length;
+  }
+  out.push(text.slice(at));
+  return out;
+}
+
+// "POR QUE ESTA TASK EXISTE. Ao…" -> o trecho inicial em maiúsculas vira destaque.
+function leadOf(line) {
+  const words = line.split(" ");
+  let n = 0;
+  while (n < words.length && /[\p{L}\d]/u.test(words[n]) && words[n] === words[n].toUpperCase()) {
+    if (/[.:]$/.test(words[n++])) break;
+  }
+  const lead = words.slice(0, n).join(" ");
+  // Siglas soltas no começo da frase ("MMIO é…", "VA: …") não contam.
+  return lead.length > 7 || (lead.length > 4 && /[.:,]$/.test(lead)) ? lead : "";
+}
+
+function prose(text) {
+  const box = el("div", { className: "text" });
+  const lines = text.replace(/\r/g, "").split("\n");
+  let gap = false;
+  const push = node => {
+    if (gap && box.childElementCount) node.classList.add("gap");
+    gap = false;
+    box.append(node);
+  };
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (/^\s*```/.test(line)) {
+      const code = [];
+      while (++i < lines.length && !/^\s*```/.test(lines[i])) code.push(lines[i]);
+      push(el("pre", { tabIndex: 0 }, code.join("\n")));
+      continue;
+    }
+    if (/^ {4,}\S/.test(line)) {
+      const code = [line];
+      while (i + 1 < lines.length && /^ {4,}\S/.test(lines[i + 1])) code.push(lines[++i]);
+      const cut = Math.min(...code.map(l => l.search(/\S/)));
+      push(el("pre", { tabIndex: 0 }, code.map(l => l.slice(cut)).join("\n")));
+      continue;
+    }
+    if (!line.trim()) { gap = true; continue; }
+    const item = line.match(/^ {0,3}([-*]|\d+[.)]|\([a-z0-9]{1,3}\)) +(.+)$/i);
+    if (item) {
+      push(el("div", { className: "item" },
+        el("span", null, item[1] === "-" || item[1] === "*" ? "•" : item[1]),
+        el("p", null, ...inline(item[2]))));
+      continue;
+    }
+    const lead = leadOf(line);
+    push(el("p", null, lead && el("strong", null, lead), ...inline(line.slice(lead.length))));
+  }
+  return box;
+}
+
+/* ---------- lista ---------- */
+
+function taskRow(t) {
+  const meta = [TYPE[t.type] || t.type, t.topic];
+  if (t.estimate_min && t.status !== "accepted") meta.push(duration(t.estimate_min));
+  const row = el("a", { className: "row", href: "#task-" + t.id },
+    glyph(TASK[t.status].glyph, t.status),
+    el("span", { className: "title" }, `#${t.id} ${t.title}`),
+    el("span", { className: "meta" }, meta.join(", "),
+      needsRework(t) && el("strong", { className: "pending" }, " · refazer, há feedback") || ""));
+  if (t.id === selectedId()) row.setAttribute("aria-current", "page");
+  return row;
+}
+
+function renderList() {
+  const fold = s => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const words = fold($("search").value).split(/\s+/).filter(Boolean);
+  const hit = t => {
+    const hay = fold(["#" + t.id, t.title, t.topic, TYPE[t.type] || t.type, t.description, t.feedback].join(" "));
+    return words.every(w => hay.includes(w));
+  };
+  const overview = el("a", { className: "row overview-link", href: "#" }, el("span", { className: "title" }, "Panorama"));
+  if (!selectedId()) overview.setAttribute("aria-current", "page");
+  const parts = [overview];
+  const shown = board.tasks.filter(hit).reverse(); // mais recentes primeiro
+
+  for (const status of ["submitted", "pending"]) {
+    const ts = shown.filter(t => t.status === status);
+    if (!ts.length) continue;
+    // As devolvidas com feedback vêm na frente: já têm correção esperando leitura.
+    ts.sort((a, b) => Boolean(needsRework(b)) - Boolean(needsRework(a)));
+    parts.push(el("section", { className: "group" },
+      el("h2", null, `${TASK[status].group} (${ts.length})`), ...ts.map(taskRow)));
+  }
+  const done = shown.filter(t => t.status === "accepted");
+  if (done.length) {
+    const box = el("details", { className: "group" },
+      el("summary", null, `${TASK.accepted.group} (${done.length})`), ...done.map(taskRow));
+    box.open = doneOpen || words.length > 0 || done.some(t => t.id === selectedId());
+    box.firstChild.addEventListener("click", () => { doneOpen = !box.open; });
+    parts.push(box);
+  }
+  if (!board.tasks.length) parts.push(el("p", { className: "none" }, "Nenhuma tarefa ainda. Elas aparecem aqui quando o tutor as atribuir."));
+  else if (!shown.length) parts.push(el("p", { className: "none" }, "Nenhuma tarefa corresponde à busca."));
+  $("list").replaceChildren(...parts);
+}
+
+/* ---------- painel principal ---------- */
+
+function renderTask(t) {
+  const st = TASK[t.status];
+  const parts = [
+    el("h2", null, t.title),
+    el("p", { className: "facts" },
+      el("span", { className: t.status }, `${st.glyph} ${st.label}`),
+      el("span", null, "#" + t.id),
+      el("span", null, TYPE[t.type] || t.type),
+      el("span", null, t.topic),
+      el("span", null, "atribuída em " + day(t.assigned)),
+      t.estimate_min && t.status !== "accepted" ? el("span", null, duration(t.estimate_min)) : ""),
+  ];
+  const feedback = t.feedback ? [el("h3", null, "Feedback do tutor"), prose(t.feedback)] : [];
+  const statement = [el("h3", null, "Enunciado"),
+    t.description ? prose(t.description) : el("p", { className: "meta" }, "Esta tarefa não tem enunciado escrito.")];
+  parts.push(...(needsRework(t) ? [...feedback, ...statement] : [...statement, ...feedback]));
+  if (t.status === "pending") parts.push(el("p", { className: "next" }, "Terminou? Avise o tutor na conversa para ele corrigir."));
+  return parts;
+}
+
+function weaknessRow(w) {
+  const n = w.concepts_since_last_touch;
+  return el("li", { className: "entry" },
+    el("span", { className: w.due ? "alert" : "yellow", title: "severidade " + w.severity }, "!".repeat(w.severity)),
+    el("div", null, w.name, el("div", { className: "meta" },
+      n ? `${n} ${n === 1 ? "conceito novo" : "conceitos novos"} desde a última revisão` : "em dia")));
+}
+
+function renderOverview() {
+  const active = board.topics.filter(t => t.lifecycle === "active");
+  const mastered = board.topics.filter(t => t.lifecycle !== "active" && t.status === "mastered").length;
+  const parked = board.topics.filter(t => t.lifecycle === "parked").length;
+  const due = board.weaknesses.filter(w => w.due), rest = board.weaknesses.filter(w => !w.due);
+  const parts = [el("h2", null, "Panorama"), el("h3", null, `Tópicos ativos (${active.length} de ${board.max_active})`)];
+
+  parts.push(active.length ? el("ul", null, ...active.map(t => {
+    const [fill, label] = TOPIC[t.status] || TOPIC.touched;
+    const dial = glyph("", "dial " + (t.tutor_rating || ""));
+    dial.style.setProperty("--fill", fill);
+    return el("li", { className: "entry" }, dial,
+      el("div", null, t.name, el("div", { className: "meta" },
+        [label, t.bloom && "bloom " + t.bloom, t.dreyfus && "dreyfus " + t.dreyfus].filter(Boolean).join(", "))));
+  })) : el("p", { className: "meta" }, "Nenhum tópico ativo."));
+  if (mastered || parked) parts.push(el("p", { className: "meta" }, `Fora da lista: ${mastered} dominado(s), ${parked} em espera.`));
+
+  parts.push(el("h3", null, `Pontos fracos para revisar (${due.length})`));
+  parts.push(due.length ? el("ul", null, ...due.map(weaknessRow)) : el("p", { className: "meta" }, "Nenhuma revisão vencida."));
+  if (rest.length) {
+    const box = el("details", { className: "more" },
+      el("summary", null, `Outros pontos fracos abertos (${rest.length})`), el("ul", null, ...rest.map(weaknessRow)));
+    box.open = moreOpen;
+    box.addEventListener("toggle", () => { moreOpen = box.open; });
+    parts.push(box);
+  }
+  if (board.badges.length) {
+    parts.push(el("h3", null, "Marcos"), el("ul", null, ...board.badges.slice(-5).reverse().map(b =>
+      el("li", { className: "entry" }, glyph("★", "yellow"),
+        el("div", null, b.name, el("div", { className: "meta" }, day(b.date)))))));
+  }
+  return parts;
+}
+
+function renderDetail() {
+  const id = selectedId(), task = board.tasks.find(t => t.id === id);
+  document.body.classList.toggle("reading", id !== null);
+  document.title = (task ? `#${id} ${task.title}` : "Learn Board") + " · " + board.project;
+  $("detail").replaceChildren(...(task ? renderTask(task)
+    : id !== null ? [el("h2", null, `A tarefa #${id} não existe`)] : renderOverview()));
+}
+
+function render() {
+  $("project").textContent = "Learn Board · " + board.project;
+  $("who").textContent = board.levels.map(l => `${l.track}: nível ${l.n}, ${l.name}`).join(" · ") || "Sem nível avaliado";
+  $("xp").textContent = board.xp.toLocaleString("pt-BR") + " XP";
+  renderList();
+  renderDetail();
+}
+
+async function refresh() {
+  try {
+    const res = await fetch("/api/board", { cache: "no-store" });
+    if (!res.ok) throw new Error(res.status);
+    const text = await res.text();
+    $("offline").hidden = true;
+    if (text === raw) return; // nada mudou: não mexe em rolagem, foco nem seleção
+    board = JSON.parse(text);
+    raw = text;
+    render();
+  } catch (e) {
+    $("offline").hidden = false;
+  }
+}
+
+$("search").addEventListener("input", () => board && renderList());
+window.addEventListener("hashchange", () => {
+  if (!board) return;
+  renderList();
+  renderDetail();
+  $("main").scrollTop = 0;
+  if (matchMedia("(max-width: 760px)").matches) scrollTo(0, 0);
+  $("main").focus({ preventScroll: true });
+});
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+setInterval(() => { if (!document.hidden) refresh(); }, 3000);
+refresh();
+</script>
+</body>
+</html>

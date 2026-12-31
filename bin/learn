@@ -4,7 +4,7 @@
 Princípio: o LLM decide o evento pedagógico; este CLI o registra com validação.
 O tutor nunca edita o JSON na mão, nunca soma XP, nunca incrementa contador.
 Fonte da verdade: learn/state/*.json. Leitura humana: `learn brief` / `learn board` /
-`learn task show` renderizam na hora. A única escrita de markdown é `task show --out`,
+`learn gui` / `learn task show` renderizam na hora. A única escrita de markdown é `task show --out`,
 explícita e descartável — carrega a data de geração e nunca é lida de volta pelo CLI.
 """
 
@@ -14,7 +14,9 @@ import os
 import subprocess
 import sys
 import textwrap
+import webbrowser
 from datetime import date
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 LEVEL_NAMES = {
@@ -256,6 +258,12 @@ def _styler(enabled):
     return s
 
 
+def _open_weaknesses(weak):
+    """Pontos fracos abertos, mais vencidos/severos primeiro."""
+    ws = [w for w in weak.get("weaknesses", []) if w["status"] == "open"]
+    return sorted(ws, key=lambda w: (-w["concepts_since_last_touch"], -w["severity"]))
+
+
 def cmd_board(store, args):
     """Painel legível do estado: cabeçalho (nível/XP), tópicos ativos, tarefas,
     pontos fracos e marcos. Read-only; o aluno nunca precisa abrir os JSON."""
@@ -312,9 +320,8 @@ def cmd_board(store, args):
         ok(f"    {s(g, gc)} #{t['id']:<3} {t['title']:<32} "
            f"{s('('+t['type']+')', 'dim')}{etxt}{note}")
 
-    # pontos fracos — mais vencidos/severos primeiro
-    ws = [w for w in weak.get("weaknesses", []) if w["status"] == "open"]
-    ws.sort(key=lambda w: (-w["concepts_since_last_touch"], -w["severity"]))
+    # pontos fracos
+    ws = _open_weaknesses(weak)
     ok("\n" + s(f"  PONTOS FRACOS ({len(ws)} aberto(s))", "b"))
     if not ws:
         ok(s("    — nenhum", "dim"))
@@ -332,6 +339,96 @@ def cmd_board(store, args):
         for b in badges[-5:]:
             ok(f"    {s('★', 'ylw')} {b['name']}  {s(b['date'], 'dim')}")
     ok("")
+
+
+# ---------- gui (o board no navegador, com o enunciado completo das tasks) ----------
+
+GUI_PAGE = Path(__file__).resolve().parent.parent / "web" / "board.html"
+
+
+def _pick(d, *keys):
+    return {k: d.get(k) for k in keys}
+
+
+def _board_data(store):
+    """O que a GUI mostra ao aluno. Lista explícita de campos: notas de weakness,
+    traps e duração real das tasks são insumo do tutor e não saem daqui."""
+    prog = store.load("progress")
+    root = store.root.resolve()
+    return {
+        "project": root.parent.name if root.name == "learn" else root.name,
+        "xp": prog.get("xp", {}).get("total", 0),
+        "levels": [{"track": trk, **_pick(lv, "n", "name")}
+                   for trk, lv in prog.get("levels", {}).items()],
+        "badges": [_pick(b, "name", "date") for b in prog.get("badges", [])],
+        "max_active": MAX_ACTIVE,
+        "topics": [{"name": n, **_pick(t, "status", "lifecycle", "bloom", "dreyfus", "tutor_rating")}
+                   for n, t in store.load("curriculum").get("topics", {}).items()],
+        "weaknesses": [{**_pick(w, "id", "name", "severity", "concepts_since_last_touch"),
+                        "due": w["concepts_since_last_touch"] >= 5}
+                       for w in _open_weaknesses(store.load("weaknesses"))],
+        "tasks": [_pick(t, "id", "title", "type", "topic", "status", "assigned",
+                        "estimate_min", "description", "feedback")
+                  for t in store.load("tasks").get("tasks", [])],
+    }
+
+
+def _gui_server(store, port=0):
+    """Servidor somente leitura, preso ao loopback. O estado é privado: o Host é
+    conferido para que um site aberto no navegador não o leia via DNS rebinding."""
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            port = self.server.server_address[1]
+            if self.headers.get("Host") not in (f"127.0.0.1:{port}", f"localhost:{port}"):
+                return self.reply(403, "text/plain", "host recusado")
+            path = self.path.split("?", 1)[0]
+            if path == "/":
+                return self.reply(200, "text/html", GUI_PAGE.read_text(encoding="utf-8"))
+            if path == "/api/board":
+                try:
+                    body = json.dumps(_board_data(store), ensure_ascii=False)
+                except (SystemExit, OSError, ValueError, KeyError):  # SystemExit: die()
+                    return self.reply(503, "text/plain", "estado ilegível")
+                return self.reply(200, "application/json", body)
+            self.reply(404, "text/plain", "não encontrado")
+
+        def reply(self, code, ctype, text):
+            body = text.encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", f"{ctype}; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Content-Security-Policy",
+                             "default-src 'none'; style-src 'unsafe-inline'; "
+                             "script-src 'unsafe-inline'; connect-src 'self'; img-src data:; "
+                             "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *_):
+            pass
+
+    return ThreadingHTTPServer(("127.0.0.1", port), Handler)
+
+
+def cmd_gui(store, args):
+    """Abre o painel do aluno no navegador e o serve até Ctrl+C. Read-only."""
+    _board_data(store)  # falha aqui, com mensagem, e não numa página vazia
+    try:
+        server = _gui_server(store, args.port)
+    except (OSError, OverflowError) as e:
+        die(f"não deu para abrir a porta {args.port}: {e}")
+    url = f"http://127.0.0.1:{server.server_address[1]}/"
+    print(f"Learn Board em {url} (Ctrl+C encerra)", flush=True)
+    if not args.no_open:
+        webbrowser.open(url)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
 
 
 def cmd_profile_set(store, args):
@@ -802,6 +899,10 @@ def build_parser():
     a = sub.add_parser("board")
     a.add_argument("--plain", action="store_true", help="sem cor/ANSI")
     a.set_defaults(fn=cmd_board)
+    a = sub.add_parser("gui", help="painel do aluno no navegador (somente leitura)")
+    a.add_argument("--port", type=int, default=0, help="porta local (default: uma livre)")
+    a.add_argument("--no-open", action="store_true", help="só imprime a URL")
+    a.set_defaults(fn=cmd_gui)
     sp = sub.add_parser("show")
     sp.add_argument("section", nargs="?", default="all",
                     choices=["all", "profile", "curriculum", "weaknesses", "tasks", "progress"])

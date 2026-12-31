@@ -9,10 +9,13 @@ Rodar:  python3 tests/test_learn.py        (ou: python3 -m unittest -v)
 """
 
 import argparse
+import http.client
 import io
+import json
 import shutil
 import subprocess
 import tempfile
+import threading
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from datetime import date
@@ -587,6 +590,67 @@ class Board(Base):
         out = self.board()
         self.assertIn("MARCOS", out)
         self.assertIn("Primeira RFC lida", out)
+
+
+class Gui(Base):
+    def setUp(self):
+        super().setUp()
+        self.server = learn._gui_server(self.store)
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+        threading.Thread(target=self.server.serve_forever, args=(0.01,), daemon=True).start()
+
+    def get(self, path, method="GET", **headers):
+        conn = http.client.HTTPConnection(*self.server.server_address, timeout=5)
+        self.addCleanup(conn.close)
+        conn.request(method, path, headers=headers)
+        res = conn.getresponse()
+        return res.status, res.read().decode("utf-8")
+
+    def data(self):
+        status, body = self.get("/api/board")
+        self.assertEqual(status, 200)
+        return json.loads(body)
+
+    def add_task(self, **kw):
+        self.call(learn.cmd_task_add, **{"title": "T", "type": "read", "topic": "x",
+                                         "desc": "linha 1\n    código", "estimate": 30, **kw})
+
+    def test_serves_page(self):
+        status, body = self.get("/")
+        self.assertEqual(status, 200)
+        self.assertIn("Learn Board", body)
+
+    def test_reflects_state_changes_without_restart(self):
+        self.assertEqual(self.data()["tasks"], [])
+        self.add_task()
+        t = self.data()["tasks"][0]
+        self.assertEqual((t["status"], t["description"]), ("pending", "linha 1\n    código"))
+        self.call(learn.cmd_task_submit, id=1)
+        self.assertEqual(self.data()["tasks"][0]["status"], "submitted")
+
+    def test_tutor_only_fields_stay_out(self):
+        self.add_task()
+        self.call(learn.cmd_task_accept, id=1, feedback="ok", minutes=52)
+        self.add_weakness(notes="nota do tutor")
+        data = self.data()
+        self.assertNotIn("actual_min", data["tasks"][0])
+        self.assertNotIn("nota do tutor", json.dumps(data, ensure_ascii=False))
+
+    def test_refuses_foreign_host(self):
+        self.assertEqual(self.get("/api/board", Host="evil.example")[0], 403)
+
+    def test_is_read_only_and_serves_nothing_else(self):
+        self.assertEqual(self.get("/api/board", method="POST")[0], 501)
+        self.assertEqual(self.get("/../bin/learn")[0], 404)
+
+    def test_unreadable_state_is_an_error_and_recovers(self):
+        path = self.store._path("tasks")
+        good = path.read_text(encoding="utf-8")
+        path.write_text("{", encoding="utf-8")
+        self.assertEqual(self.get("/api/board")[0], 503)
+        path.write_text(good, encoding="utf-8")
+        self.assertEqual(self.get("/api/board")[0], 200)
 
 
 class TestTimeCalibration(Base):
