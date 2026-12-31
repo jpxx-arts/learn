@@ -655,6 +655,25 @@ class TestTimeCalibration(Base):
                   no_commit=True, msg=None, scope=None)
         self.assertNotIn("calibração", self.call(learn.cmd_brief))
 
+    def test_brief_silent_without_references(self):
+        self.assertNotIn("REFERÊNCIAS", self.call(learn.cmd_brief))
+
+    def test_brief_reminds_even_without_shelf(self):
+        (self.store.root / "references.md").write_text("# Refs\n\n| a | b |\n", encoding="utf-8")
+        out = self.call(learn.cmd_brief)
+        self.assertIn("REFERÊNCIAS", out)
+        self.assertNotIn("| a | b |", out)
+
+    def test_brief_shows_only_the_active_shelf(self):
+        (self.store.root / "references.md").write_text(
+            "# Refs\n\n## 1. Prateleira ativa\n\n| Trilha | Agora |\n|---|:---:|\n| Rust | Book |\n\n"
+            "prosa\n\n## 2. Resto\n\n| Outro | livro |\n", encoding="utf-8")
+        out = self.call(learn.cmd_brief)
+        self.assertIn("| Rust | Book |", out)
+        self.assertNotIn("|---|", out)
+        self.assertNotIn("prosa", out)
+        self.assertNotIn("| Outro | livro |", out)
+
     def test_board_shows_estimate_but_never_the_ratio(self):
         self.add(estimate=35)
         out = self.call(learn.cmd_board, plain=True)

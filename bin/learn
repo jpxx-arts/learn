@@ -152,6 +152,23 @@ def _active_topics(curr):
     return [n for n, t in curr["topics"].items() if t.get("lifecycle") == "active"]
 
 
+def _reading_shelf(root):
+    """Linhas de tabela da seção "Prateleira ativa" de references.md.
+
+    None: o aluno não tem references.md. Lista vazia: tem, mas sem essa seção.
+    """
+    path = root / "references.md"
+    if not path.is_file():
+        return None
+    rows, inside = [], False
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("## "):
+            inside = "prateleira ativa" in line.lower()
+        elif inside and line.startswith("|") and not set(line) <= set("|-: "):
+            rows.append(line)
+    return rows
+
+
 def cmd_brief(store, args):
     curr = store.load("curriculum")
     weak = store.load("weaknesses")
@@ -196,6 +213,13 @@ def cmd_brief(store, args):
         else:
             hint = "você vem subestimando — fatie as próximas em escopo menor"
         ok(f"\ncalibração de estimativa ({len(recent)} últimas): mediana {med:.1f}x — {hint}")
+
+    shelf = _reading_shelf(store.root)
+    if shelf is not None:
+        ok("\n[REFERÊNCIAS] references.md é o cânone deste aluno: toda explicação, task e "
+           "weakness sai com um ponteiro exato (arquivo + seção), conferido na fonte.")
+        for row in shelf:
+            ok(f"  {row}")
 
     badges = prog.get("badges", [])
     if badges:
